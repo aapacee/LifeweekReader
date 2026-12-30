@@ -105,7 +105,7 @@ struct CoverGridView: View {
                 }
             }
             .navigationTitle("三联生活周刊")
-            .searchable(text: $searchText, prompt: "搜索期号、标题，支持联网查 2024 等往年")
+            .searchable(text: $searchText)
             .onChange(of: searchText) { _, newValue in
                 onlineSearchTask?.cancel()
                 let query = newValue.trimmingCharacters(in: .whitespacesAndNewlines)

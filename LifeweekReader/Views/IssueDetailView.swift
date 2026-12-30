@@ -3,12 +3,21 @@ import SwiftUI
 struct IssueDetailView: View {
     let issue: MagazineIssue
 
-    /// 按栏目分组目录
+    /// 按栏目分组目录（保持目录原有顺序，不依赖页码）
     private var groupedSections: [(section: String, items: [ArticleItem])] {
-        let grouped = Dictionary(grouping: issue.articles, by: \.section)
-        return grouped
-            .map { (section: $0.key, items: $0.value) }
-            .sorted { ($0.items.first?.pageNumber ?? 0) < ($1.items.first?.pageNumber ?? 0) }
+        var order: [String] = []
+        var buckets: [String: [ArticleItem]] = [:]
+        for article in issue.articles {
+            if buckets[article.section] == nil {
+                order.append(article.section)
+                buckets[article.section] = []
+            }
+            buckets[article.section]?.append(article)
+        }
+        return order.compactMap { section in
+            guard let items = buckets[section] else { return nil }
+            return (section: section, items: items)
+        }
     }
 
     var body: some View {

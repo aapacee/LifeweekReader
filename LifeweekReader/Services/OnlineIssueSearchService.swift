@@ -119,6 +119,8 @@ enum OnlineIssueSearchService {
         }
 
         let totalText = item.totalQiakn.map { "总第\($0)期 · " } ?? ""
+        // 2024 及更早年份的完整目录来自本地打包的官方目录库
+        let articles = OfficialCatalogStore.shared.articles(forOfficialID: item.id, issueID: id)
         return MagazineIssue(
             id: id,
             issueNumber: "\(item.qikanYear)年第\(item.qikanNumer)期",
@@ -126,7 +128,7 @@ enum OnlineIssueSearchService {
             title: item.name,
             subtitle: "\(totalText)三联生活网官方期刊",
             coverImageURL: coverURL,
-            articles: [],
+            articles: articles,
             isLatest: false,
             officialURL: URL(string: "https://www.lifeweek.com.cn/magazine/\(item.id)")
         )

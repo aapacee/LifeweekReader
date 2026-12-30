@@ -47,10 +47,17 @@ jobs:
       - name: Publish Release to GitHub (保留历史版本)
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.2' }}
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.3' }}
         run: |
           # 只新增/更新当前 tag 对应的版本，绝不删除任何历史 Release
-          if [ "$RELEASE_TAG" = "v1.2" ]; then
+          if [ "$RELEASE_TAG" = "v1.3" ]; then
+            TITLE="三联生活周刊 v1.3"
+            NOTES="## v1.3 更新内容（v1.0 / v1.1 / v1.2 历史版本保留）
+          - **补齐 2024 及更早年份的周刊目录**：本地收录 1995–2024 年共 1315 期、5.2 万余篇文章的官方栏目目录（封面故事、社会、经济、文化、专栏等），点击任意往期封面都能看到完整目录，不再提示「暂未收录完整目录」。
+          - **精简搜索框**：去掉搜索栏里冗长的提示文字，只保留简洁的默认「搜索」。
+          - **目录排序更稳定**：详情页按官方栏目原有顺序分组展示，不再受缺失页码影响。
+          - **直接下载**：点击下方 \`sanlian.ipa\` 即可直接下载安装，无需解压。"
+          elif [ "$RELEASE_TAG" = "v1.2" ]; then
             TITLE="三联生活周刊 v1.2"
             NOTES="## v1.2 更新内容（v1.0 / v1.1 历史版本保留）
           - **App 图标红底铺满**：放大图标并去除四周白色留白，红色背景填满整个图标，视觉更饱满。
