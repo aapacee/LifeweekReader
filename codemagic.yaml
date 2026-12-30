@@ -37,19 +37,19 @@ workflows:
           rm -f sanlian.ipa
           zip -r -q sanlian.ipa Payload
           ls -lh sanlian.ipa
-      - name: 可选：若已配置 GITHUB_TOKEN 则自动上传到 v1.4 Release
+      - name: 可选：若已配置 GITHUB_TOKEN 则自动上传到 v1.5 Release
         script: |
           if [ -z "$GITHUB_TOKEN" ]; then
             echo "未配置 GITHUB_TOKEN，跳过上传；请从构建产物下载 sanlian.ipa"
             exit 0
           fi
           export GH_TOKEN="$GITHUB_TOKEN"
-          gh release upload v1.4 build/ipa/sanlian.ipa --clobber \
+          gh release upload v1.5 build/ipa/sanlian.ipa --clobber \
             --repo aapacee/LifeweekReader || \
-            gh release create v1.4 build/ipa/sanlian.ipa \
+            gh release create v1.5 build/ipa/sanlian.ipa \
               --repo aapacee/LifeweekReader \
-              --title "三联生活周刊 v1.4" \
-              --notes "## v1.4 更新内容（v1.0–v1.3 历史版本保留）
+              --title "三联生活周刊 v1.5" \
+              --notes "## v1.5 更新内容（v1.0–v1.4 历史版本保留）
           - **目录点击即读**：点击目录中任意一篇文章，直接在 App 内打开阅读页。
           - **Apple Books 风格排版**：衬线字体、舒展行距、纸感底色；右上角可调字号与三种主题。
           - **全部年份改用官方真实目录**：1995–2026 共 1415 期、约 5.5 万篇文章统一使用三联官方目录。

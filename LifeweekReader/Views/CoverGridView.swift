@@ -42,7 +42,7 @@ struct CoverGridView: View {
                             Text("正在联网检索三联生活网官方期刊（1995–2026）…")
                         } else {
                             Image(systemName: "globe")
-                            Text("联网命中 \(onlineResults.count) 期官方期刊（含往年）")
+                            Text(verbatim: "联网命中 \(onlineResults.count) 期官方期刊（含往年）")
                         }
                         Spacer()
                     }
@@ -161,7 +161,7 @@ private struct YearQuickJumpBar: View {
                     Button {
                         onSelect(year)
                     } label: {
-                        Text(year.map { "\($0)年" } ?? "全部年份")
+                        Text(verbatim: year.map { "\($0)年" } ?? "全部年份")
                             .font(.subheadline.weight(isSelected ? .semibold : .regular))
                             .foregroundStyle(isSelected ? .white : .primary)
                             .padding(.horizontal, 14)

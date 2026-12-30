@@ -175,7 +175,7 @@ private struct ReaderStylePanel: View {
                 }
             }
 
-            Text("字号 \(Int(fontSize))")
+            Text(verbatim: "字号 \(Int(fontSize))")
                 .font(.caption)
                 .foregroundStyle(.tertiary)
         }

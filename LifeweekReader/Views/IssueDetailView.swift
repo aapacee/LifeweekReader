@@ -88,7 +88,7 @@ private struct ArticleRowView: View {
                     .font(.body.weight(.medium))
                 Spacer()
                 if let page = article.pageNumber {
-                    Text("P.\(page)")
+                    Text(verbatim: "P.\(page)")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.tertiary)
                 }
