@@ -10,36 +10,30 @@ permissions:
 
 jobs:
   build-ipa:
-    runs-on: macos-latest
+    runs-on: macos-26
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Select Xcode with iOS 27 SDK
+      - name: Select newest Xcode
         run: |
           set -e
           echo "Available Xcodes:"
           ls -d /Applications/Xcode*.app 2>/dev/null || true
           pick=""
-          fallback=""
-          newest=""
+          best=""
           for app in /Applications/Xcode*.app; do
             [ -d "$app" ] || continue
-            dev="$app/Contents/Developer"
-            sdks=$(DEVELOPER_DIR="$dev" xcodebuild -showsdks 2>/dev/null || true)
-            if echo "$sdks" | grep -q "iphoneos27.0"; then
+            base=$(basename "$app" .app)
+            ver=$(echo "$base" | sed -E 's/^Xcode_?//')
+            [ -z "$ver" ] && ver="0"
+            if [ -z "$best" ] || [ "$(printf '%s\n%s\n' "$best" "$ver" | sort -V | tail -1)" = "$ver" ]; then
+              best="$ver"
               pick="$app"
-              break
             fi
-            if echo "$sdks" | grep -q "iphoneos27\."; then
-              if [ -z "$fallback" ]; then fallback="$app"; fi
-            fi
-            if [ -z "$newest" ]; then newest="$app"; fi
           done
-          if [ -z "$pick" ]; then pick="$fallback"; fi
-          if [ -z "$pick" ]; then pick="$newest"; fi
-          echo "Selected: $pick"
+          echo "Selected: $pick (version $best)"
           if [ -z "$pick" ]; then
             echo "No Xcode found"; exit 1
           fi
@@ -59,7 +53,7 @@ jobs:
             -scheme LifeweekReader \
             -configuration Release \
             -sdk iphoneos \
-            IPHONEOS_DEPLOYMENT_TARGET=27.0 \
+            -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -95,7 +89,7 @@ jobs:
           if [ "$RELEASE_TAG" = "v1.6" ]; then
             TITLE="三联生活周刊 v1.6"
             NOTES="## v1.6 更新内容（v1.0–v1.5 历史版本保留）
-          - **改用 iOS 27.0 SDK 构建**：构建时自动选择带 iOS 27.0 SDK 的 Xcode 工具链，最低系统版本 27.0。
+          - **修正构建工具链与 SDK**：上一版误用了运行器自带的旧版 Xcode（iOS 18.5 SDK），现已改为自动挑选运行器上最新版 Xcode（iOS 26.6 SDK）构建，最低系统版本仍为 27.0。
           - **试读正文改用苹方**：正文、导语与标题统一使用苹果「苹方」字体，阅读更清爽。
           - **数字显示更统一**：正文数字强制等宽齐线数字（lining + tabular numbers），不再出现一大一小、高低不齐的情况。
           - **安装包带版本号**：本次发布的 IPA 文件名为 \`sanlian-v1.6.ipa\`，可直接区分版本。
