@@ -23,9 +23,11 @@ protocol IssueRepository: Sendable {
     func searchIssues(query: String, request: IssuePageRequest) async throws -> IssuePage
 }
 
-/// 本地 Mock 数据源：提供 2026 年第 52 期 ~ 2025 年第 45 期共 60 期往期数据
+/// 本地目录数据源：提供 2025–2026 年共 104 期真实期号与官方封面
 struct MockIssueRepository: IssueRepository {
-    private let allIssues: [MagazineIssue]
+    static let shared = MockIssueRepository()
+
+    let allIssues: [MagazineIssue]
 
     init() {
         self.allIssues = Self.generateMockIssues()
@@ -71,7 +73,7 @@ struct MockIssueRepository: IssueRepository {
     func searchIssues(query: String, request: IssuePageRequest) async throws -> IssuePage {
         let matched = allIssues.filter { $0.matches(query: query) }
         return IssuePage(
-            items: Array(matched.prefix(request.limit)),
+            items: matched,
             nextCursor: nil,
             hasMore: false,
             isFallback: false,
@@ -192,7 +194,7 @@ struct MockIssueRepository: IssueRepository {
                     publishDate: dateStr,
                     title: topic.0,
                     subtitle: topic.1,
-                    coverImageURL: URL(string: "https://picsum.photos/seed/lifeweek-\(id)/600/800")!,
+                    coverImageURL: CoverImageCatalog.url(for: id),
                     articles: articles,
                     isLatest: i == 0
                 )
@@ -256,14 +258,14 @@ struct RemoteIssueRepository: IssueRepository {
                 notice: nil
             )
         } catch {
-            // 远端不可用或未配置真实接口时，平滑降级到本地 60 期往期数据
+            // 远端不可用或未配置真实接口时，平滑降级到本地 104 期往期数据
             let localPage = try await fallback.fetchIssues(request: request)
             return IssuePage(
                 items: localPage.items,
                 nextCursor: localPage.nextCursor,
                 hasMore: localPage.hasMore,
                 isFallback: true,
-                notice: "当前使用本地往期数据（共60期，配置真实 feedURL 后可实时拉取）"
+                notice: "当前展示本地往期数据（共104期，含官方封面）"
             )
         }
     }

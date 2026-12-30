@@ -28,17 +28,51 @@ struct MagazineIssue: Identifiable, Codable, Hashable {
     /// 是否为最新一期
     var isLatest: Bool = false
 
-    /// 用于搜索的综合匹配文本
+    /// 从「2026年第14期」这类字符串中提取年份与年内期号
+    private func parseYearAndIssue(from text: String) -> (year: Int?, issue: Int?) {
+        let runs = text.components(separatedBy: CharacterSet.decimalDigits.inverted).filter { !$0.isEmpty }
+        let numbers = runs.compactMap(Int.init)
+        if numbers.count >= 2 {
+            return (numbers[0], numbers[1])
+        } else if numbers.count == 1 {
+            let n = numbers[0]
+            if n >= 1900 && n <= 2100 {
+                return (n, nil)
+            }
+            return (nil, n)
+        }
+        return (nil, nil)
+    }
+
+    /// 用于搜索的综合匹配文本（按期号数字、年份、封面标题、副标题与目录文章匹配）
     func matches(query: String) -> Bool {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return true }
+
+        // 文本包含匹配
         if issueNumber.localizedCaseInsensitiveContains(q) { return true }
         if title.localizedCaseInsensitiveContains(q) { return true }
         if let subtitle, subtitle.localizedCaseInsensitiveContains(q) { return true }
-        return articles.contains { article in
+        if articles.contains(where: { article in
             article.title.localizedCaseInsensitiveContains(q) ||
             (article.author?.localizedCaseInsensitiveContains(q) ?? false) ||
             article.section.localizedCaseInsensitiveContains(q)
+        }) {
+            return true
         }
+
+        // 期号智能匹配：输入「14」「第14期」「2026年第14期」「2026-14」均能命中对应期数
+        let qParts = parseYearAndIssue(from: q)
+        let ownParts = parseYearAndIssue(from: issueNumber)
+        if let queryIssue = qParts.issue, let ownIssue = ownParts.issue, queryIssue == ownIssue {
+            if let queryYear = qParts.year {
+                return queryYear == ownParts.year
+            }
+            return true
+        }
+        if let queryYear = qParts.year, qParts.issue == nil, queryYear == ownParts.year {
+            return true
+        }
+        return false
     }
 }

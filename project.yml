@@ -20,7 +20,7 @@ targets:
       base:
         INFOPLIST_FILE: LifeweekReader/Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: com.enterprise.lifeweek.reader
-        MARKETING_VERSION: "1.0.0"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "1.1.0"
+        CURRENT_PROJECT_VERSION: "2"
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

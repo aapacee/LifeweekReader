@@ -3,7 +3,7 @@ name: Build iOS IPA
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
+    tags: ['v*']
 
 permissions:
   contents: write
@@ -44,16 +44,31 @@ jobs:
           name: sanlian-IPA
           path: build/ipa/sanlian.ipa
 
-      - name: Publish v1.0 Release to GitHub
+      - name: Publish Release to GitHub (保留历史版本)
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          gh release delete v1.0 --yes || true
-          gh release create v1.0 build/ipa/sanlian.ipa \
-            --title "三联生活周刊 v1.0" \
-            --notes "## v1.0 更新内容
+          # 只新增/更新当前 tag 对应的版本，绝不删除任何历史 Release
+          if [ "$RELEASE_TAG" = "v1.0" ]; then
+            TITLE="三联生活周刊 v1.0"
+            NOTES="## v1.0 更新内容
           - **真实封面主题校对**：联网核对并更新 2025–2026 年共 104 期《三联生活周刊》封面主题（含 2026 年第 14 期《物理AI与中国机会》等）。
           - **无限下滑分页与年份跳转**：支持首页双列网格懒加载往期、底部加载/重试状态提示，以及顶部「全部年份 / 2026年 / 2025年」快速跳转。
           - **整本目录弹窗**：点击任意封面直接弹出整本刊物目录（涵盖卷首语、封面故事、社会、经济、文化、生活、专栏）。
           - **性能与图标**：新增图片内存缓存与滑动取消机制，并更换为全新定制 App 图标。
           - **直接下载**：点击下方 \`sanlian.ipa\` 即可直接下载安装，无需解压。"
+          else
+            TITLE="三联生活周刊 v1.1"
+            NOTES="## v1.1 更新内容（v1.0 历史版本保留）
+          - **替换为官方真实封面**：从三联生活网（lifeweek.com.cn）数字刊核对并接入 2025–2026 年共 104 期《三联生活周刊》官方封面图片，合刊（如第 5/6 期、第 7/8 期、第 17/18 期）共用对应合刊封面，彻底移除此前的随机占位图。
+          - **移除右上角刷新按钮**：去掉顶部手动刷新入口，保留下拉刷新与启动自动加载。
+          - **修复全局搜索**：改为同步全量检索 104 期目录，支持输入「14」「第14期」「2026年第14期」等期号数字直接命中对应期数；修复异步搜索结果乱序覆盖导致的搜索失效问题。
+          - **封面加载优化**：详情页封面统一复用内存缓存，减少重复下载。
+          - **直接下载**：点击下方 \`sanlian.ipa\` 即可直接下载安装，无需解压。"
+          fi
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" build/ipa/sanlian.ipa --clobber
+          else
+            gh release create "$RELEASE_TAG" build/ipa/sanlian.ipa --title "$TITLE" --notes "$NOTES"
+          fi

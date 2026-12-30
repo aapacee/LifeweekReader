@@ -3,7 +3,6 @@ import SwiftUI
 struct CoverGridView: View {
     @Bindable var service: LifeweekService
     @State private var searchText = ""
-    @State private var searchResults: [MagazineIssue] = []
     @State private var selectedIssue: MagazineIssue?
 
     private let columns = [
@@ -11,9 +10,7 @@ struct CoverGridView: View {
     ]
 
     private var displayedIssues: [MagazineIssue] {
-        searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            ? service.issues
-            : searchResults
+        service.searchIssues(query: searchText)
     }
 
     var body: some View {
@@ -83,11 +80,6 @@ struct CoverGridView: View {
             }
             .navigationTitle("三联生活周刊")
             .searchable(text: $searchText, prompt: "搜索期号、封面标题或目录文章")
-            .onChange(of: searchText) { _, newValue in
-                Task {
-                    searchResults = await service.searchRemoteIssues(query: newValue)
-                }
-            }
             .refreshable {
                 await service.refreshLatestIssues()
             }

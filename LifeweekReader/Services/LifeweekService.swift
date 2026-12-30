@@ -96,17 +96,20 @@ final class LifeweekService {
         await refreshLatestIssues()
     }
 
-    /// 预留：按期号/关键词远程检索接口位
+    /// 全量同步检索：覆盖已加载期数与本地 104 期完整目录，避免异步搜索结果乱序覆盖
     @MainActor
-    func searchRemoteIssues(query: String) async -> [MagazineIssue] {
+    func searchIssues(query: String) -> [MagazineIssue] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return issues }
-        do {
-            let request = IssuePageRequest(page: 1, limit: 20, beforeIssueNumber: nil, year: selectedYear)
-            let result = try await repository.searchIssues(query: trimmed, request: request)
-            return result.items
-        } catch {
-            return issues.filter { $0.matches(query: trimmed) }
+
+        var seen = Set<String>()
+        var matched: [MagazineIssue] = []
+        for issue in (issues + MockIssueRepository.shared.allIssues) {
+            guard seen.insert(issue.id).inserted else { continue }
+            if issue.matches(query: trimmed) {
+                matched.append(issue)
+            }
         }
+        return matched.sorted { $0.id > $1.id }
     }
 }

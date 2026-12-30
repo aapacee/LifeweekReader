@@ -15,18 +15,8 @@ struct IssueDetailView: View {
         List {
             Section {
                 HStack(alignment: .top, spacing: 16) {
-                    AsyncImage(url: issue.coverImageURL) { phase in
-                        switch phase {
-                        case .success(let image):
-                            image
-                                .resizable()
-                                .scaledToFill()
-                        default:
-                            RoundedRectangle(cornerRadius: 8)
-                                .fill(.quaternary)
-                        }
-                    }
-                    .frame(width: 110, height: 146)
+                    CachedAsyncImage(url: issue.coverImageURL)
+                        .frame(width: 110, height: 146)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
 
