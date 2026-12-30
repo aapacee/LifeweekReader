@@ -1,0 +1,59 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build Unsigned IPA
+        run: |
+          xcodebuild -project LifeweekReader.xcodeproj \
+            -scheme LifeweekReader \
+            -configuration Release \
+            -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CONFIGURATION_BUILD_DIR=build/Release-iphoneos \
+            build
+          mkdir -p build/ipa/Payload
+          cp -r build/Release-iphoneos/LifeweekReader.app build/ipa/Payload/
+          cd build/ipa
+          zip -r sanlian.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sanlian-IPA
+          path: build/ipa/sanlian.ipa
+
+      - name: Publish v1.0 Release to GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete v1.0 --yes || true
+          gh release create v1.0 build/ipa/sanlian.ipa \
+            --title "三联生活周刊 v1.0" \
+            --notes "## v1.0 更新内容
+          - **真实封面主题校对**：联网核对并更新 2025–2026 年共 104 期《三联生活周刊》封面主题（含 2026 年第 14 期《物理AI与中国机会》等）。
+          - **无限下滑分页与年份跳转**：支持首页双列网格懒加载往期、底部加载/重试状态提示，以及顶部「全部年份 / 2026年 / 2025年」快速跳转。
+          - **整本目录弹窗**：点击任意封面直接弹出整本刊物目录（涵盖卷首语、封面故事、社会、经济、文化、生活、专栏）。
+          - **性能与图标**：新增图片内存缓存与滑动取消机制，并更换为全新定制 App 图标。
+          - **直接下载**：点击下方 \`sanlian.ipa\` 即可直接下载安装，无需解压。"

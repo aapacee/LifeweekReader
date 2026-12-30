@@ -1,0 +1,26 @@
+name: LifeweekReader
+options:
+  bundleIdPrefix: com.enterprise.lifeweek
+  deploymentTarget:
+    iOS: "27.0"
+  xcodeVersion: "27.3"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "27.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_USER_SCRIPT_SANDBOXING: "YES"
+targets:
+  LifeweekReader:
+    type: application
+    platform: iOS
+    sources:
+      - path: LifeweekReader
+    settings:
+      base:
+        INFOPLIST_FILE: LifeweekReader/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.enterprise.lifeweek.reader
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
