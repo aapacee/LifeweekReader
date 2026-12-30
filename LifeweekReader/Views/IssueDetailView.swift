@@ -55,50 +55,58 @@ struct IssueDetailView: View {
 
             if issue.articles.isEmpty {
                 Section {
-                    Text("该期来自三联生活网在线期刊库，暂未收录完整目录。")
+                    Text("该期暂未收录目录。")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
-                    if let url = issue.officialURL {
-                        Link("前往三联生活网查看本期", destination: url)
-                            .font(.subheadline.weight(.medium))
-                    }
                 }
             }
 
             ForEach(groupedSections, id: \.section) { group in
                 Section(group.section) {
                     ForEach(group.items) { article in
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack(alignment: .firstTextBaseline) {
-                                Text(article.title)
-                                    .font(.body.weight(.medium))
-                                Spacer()
-                                if let page = article.pageNumber {
-                                    Text("P.\(page)")
-                                        .font(.caption.monospacedDigit())
-                                        .foregroundStyle(.tertiary)
-                                }
-                            }
-
-                            if let author = article.author, !author.isEmpty {
-                                Text("作者：\(author)")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-
-                            if let summary = article.summary, !summary.isEmpty {
-                                Text(summary)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(3)
-                            }
+                        NavigationLink {
+                            ArticleReaderView(issue: issue, article: article)
+                        } label: {
+                            ArticleRowView(article: article)
                         }
-                        .padding(.vertical, 2)
                     }
                 }
             }
         }
         .navigationTitle(issue.issueNumber)
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct ArticleRowView: View {
+    let article: ArticleItem
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(article.title)
+                    .font(.body.weight(.medium))
+                Spacer()
+                if let page = article.pageNumber {
+                    Text("P.\(page)")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.tertiary)
+                }
+            }
+
+            if let author = article.author, !author.isEmpty {
+                Text("作者：\(author)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            if let summary = article.summary, !summary.isEmpty {
+                Text(summary)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(3)
+            }
+        }
+        .padding(.vertical, 2)
     }
 }

@@ -119,7 +119,7 @@ enum OnlineIssueSearchService {
         }
 
         let totalText = item.totalQiakn.map { "总第\($0)期 · " } ?? ""
-        // 2024 及更早年份的完整目录来自本地打包的官方目录库
+        // 1995–2026 全部目录均来自本地打包的官方目录库（含文章 ID，可进入 App 内阅读）
         let articles = OfficialCatalogStore.shared.articles(forOfficialID: item.id, issueID: id)
         return MagazineIssue(
             id: id,

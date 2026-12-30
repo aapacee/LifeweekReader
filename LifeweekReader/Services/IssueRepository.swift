@@ -172,20 +172,8 @@ struct MockIssueRepository: IssueRepository {
                 topic = ("\(issueNumber) 封面专题", "该期封面主题待补充，可配置真实 feedURL 实时获取")
             }
 
-            let articles = [
-                ArticleItem(id: "\(id)-01", title: "卷首语：时代的声音与个体记忆", author: "朱伟", section: "卷首语", summary: "本期导读与编辑部手记。", pageNumber: 4),
-                ArticleItem(id: "\(id)-02", title: "\(topic.0)：深度调查与对话", author: "李菁", section: "封面故事", summary: topic.1, pageNumber: 12),
-                ArticleItem(id: "\(id)-03", title: "现场：那些被忽略的细节与现场感", author: "张明", section: "封面故事", summary: "多维度还原封面专题核心现场。", pageNumber: 22),
-                ArticleItem(id: "\(id)-04", title: "圆桌：行业学者与一线实践者对谈", author: "编辑部", section: "封面故事", summary: "围绕本期主题展开的深度圆桌讨论。", pageNumber: 32),
-                ArticleItem(id: "\(id)-05", title: "社会观察：基层治理与日常变迁", author: "赵敏", section: "社会", summary: "来自城市与县域的一线调研手记。", pageNumber: 40),
-                ArticleItem(id: "\(id)-06", title: "城市切片：普通人的工作与生活", author: "刘洋", section: "社会", summary: "记录普通人在变化中的选择与坚守。", pageNumber: 48),
-                ArticleItem(id: "\(id)-07", title: "商业与产业：新周期下的韧性", author: "吴桐", section: "经济", summary: "产业链上下游的真实冷暖。", pageNumber: 56),
-                ArticleItem(id: "\(id)-08", title: "全球视野：跨国市场与技术演进", author: "周雪", section: "经济", summary: "国际商业动态与趋势拆解。", pageNumber: 64),
-                ArticleItem(id: "\(id)-09", title: "文化随笔：在历史与当下之间", author: "陈晨", section: "文化", summary: "从展览、戏剧与出版物中看见时代。", pageNumber: 70),
-                ArticleItem(id: "\(id)-10", title: "人物访谈：一位创作者的十年", author: "林深", section: "文化", summary: "关于坚持、创作瓶颈与自我更新。", pageNumber: 78),
-                ArticleItem(id: "\(id)-11", title: "生活美学：器物、饮食与节气", author: "马丽", section: "生活", summary: "日常饮食与手艺里的风土人情。", pageNumber: 84),
-                ArticleItem(id: "\(id)-12", title: "专栏：每周书单与院线影评", author: "王林", section: "专栏", summary: "本周值得关注的新书、新片与音乐。", pageNumber: 92)
-            ]
+            // 目录改用三联生活网官方目录（含文章 ID），支持点开在 App 内阅读
+            let articles = OfficialCatalogStore.shared.articles(forOfficialID: nil, issueID: id)
 
             result.append(
                 MagazineIssue(

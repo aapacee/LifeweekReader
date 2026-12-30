@@ -8,6 +8,8 @@ struct ArticleItem: Identifiable, Codable, Hashable {
     let section: String
     let summary: String?
     let pageNumber: Int?
+    /// 三联生活网官方文章 ID，用于 App 内阅读正文
+    var articleID: Int? = nil
 }
 
 /// 单期《三联生活周刊》数据模型
