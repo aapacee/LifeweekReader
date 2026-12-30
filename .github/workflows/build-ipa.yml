@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build-ipa:
-    runs-on: macos-latest
+    runs-on: macos-15
 
     steps:
       - name: Checkout repository
@@ -50,6 +50,7 @@ jobs:
           RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.5' }}
         run: |
           # 只新增/更新当前 tag 对应的版本，绝不删除任何历史 Release
+          case "$RELEASE_TAG" in v1.5*) RELEASE_TAG="v1.5";; esac
           if [ "$RELEASE_TAG" = "v1.5" ]; then
             TITLE="三联生活周刊 v1.5"
             NOTES="## v1.5 更新内容（v1.0–v1.4 历史版本保留）
