@@ -27,6 +27,8 @@ struct MagazineIssue: Identifiable, Codable, Hashable {
     let articles: [ArticleItem]
     /// 是否为最新一期
     var isLatest: Bool = false
+    /// 三联生活网官方在线期刊页（联网搜索结果）
+    var officialURL: URL? = nil
 
     /// 从「2026年第14期」这类字符串中提取年份与年内期号
     private func parseYearAndIssue(from text: String) -> (year: Int?, issue: Int?) {

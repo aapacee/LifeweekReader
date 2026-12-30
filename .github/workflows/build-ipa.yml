@@ -47,10 +47,17 @@ jobs:
       - name: Publish Release to GitHub (保留历史版本)
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.1' }}
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.2' }}
         run: |
           # 只新增/更新当前 tag 对应的版本，绝不删除任何历史 Release
-          if [ "$RELEASE_TAG" = "v1.0" ]; then
+          if [ "$RELEASE_TAG" = "v1.2" ]; then
+            TITLE="三联生活周刊 v1.2"
+            NOTES="## v1.2 更新内容（v1.0 / v1.1 历史版本保留）
+          - **App 图标红底铺满**：放大图标并去除四周白色留白，红色背景填满整个图标，视觉更饱满。
+          - **新增联网搜索**：直连三联生活网官方数字刊接口检索 1995–2026 年全部期数，可搜到 2024、2023 及更早年份（官方库最早为 1995 年第 1 期「总第 1 期」），本地结果即时显示、联网结果自动补充。
+          - **年份栏扩展至 1995–2026**：2025/2026 年使用本地完整目录，2024 及更早年份切换时自动联网加载官方封面与标题；点击往期可跳转三联生活网官方页面。
+          - **直接下载**：点击下方 \`sanlian.ipa\` 即可直接下载安装，无需解压。"
+          elif [ "$RELEASE_TAG" = "v1.0" ]; then
             TITLE="三联生活周刊 v1.0"
             NOTES="## v1.0 更新内容
           - **真实封面主题校对**：联网核对并更新 2025–2026 年共 104 期《三联生活周刊》封面主题（含 2026 年第 14 期《物理AI与中国机会》等）。

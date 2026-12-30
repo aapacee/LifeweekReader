@@ -3,7 +3,8 @@
 ## 功能特性
 - **封面墙**：自适应网格展示每期《三联生活周刊》官方封面、期号、出版日期与主标题，最新一期带有「最新」角标。
 - **实时更新**：支持下拉刷新及启动自动拉取最新一期数据（已移除右上角手动刷新按钮）。
-- **全局搜索**：支持输入期号数字（如「14」「第14期」「2026年第14期」）、封面标题、副标题、目录文章标题、作者或栏目进行即时全量搜索。
+- **年份切换**：顶部年份栏覆盖三联生活网官方数字刊全部年份（2026 → 1995，最早为 1995 年第 1 期「总第 1 期」）；2025/2026 年使用本地完整目录，2024 及更早年份自动联网加载官方封面与标题。
+- **全局搜索 + 联网检索**：本地瞬时检索 2025–2026 共 104 期；同时联网查询三联生活网 1995–2026 全库，可搜到 **2024、2023 乃至 1995 年**的任意期数（如「2024」「2024年第14期」「预制生活」），并显示官方封面与跳转链接。
 - **目录详情**：点击任意一期封面，即可查看高清封面信息与按栏目分组的完整目录（含页码、作者与摘要）。
 - **企业证书自签**：已配置 `ExportOptions.plist`（`enterprise` 分发模式）及 `NSAllowsArbitraryLoads`，方便直接连接自定义数据源并打包 `.ipa`。
 
@@ -12,6 +13,7 @@
 - `LifeweekReader/Models/MagazineModels.swift`：期数与目录数据模型
 - `LifeweekReader/Services/LifeweekService.swift`：实时拉取最新一期服务（含示例数据）
 - `LifeweekReader/Services/CoverImageCatalog.swift`：2025–2026 年 104 期官方封面图目录
+- `LifeweekReader/Services/OnlineIssueSearchService.swift`：1995–2026 年三联生活网官方期刊库联网检索
 - `LifeweekReader/Views/CoverGridView.swift`：封面网格与搜索页面
 - `LifeweekReader/Views/IssueDetailView.swift`：单期目录详情页
 - `project.yml`：XcodeGen 项目配置文件（目标 iOS 27.3）

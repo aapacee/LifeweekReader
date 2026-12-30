@@ -4,13 +4,20 @@ struct CoverGridView: View {
     @Bindable var service: LifeweekService
     @State private var searchText = ""
     @State private var selectedIssue: MagazineIssue?
+    @State private var onlineResults: [MagazineIssue] = []
+    @State private var isOnlineSearching = false
+    @State private var onlineSearchTask: Task<Void, Never>?
 
     private let columns = [
         GridItem(.adaptive(minimum: 160), spacing: 16)
     ]
 
     private var displayedIssues: [MagazineIssue] {
-        service.searchIssues(query: searchText)
+        let local = service.searchIssues(query: searchText)
+        guard !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return local }
+        var seen = Set(local.map(\.id))
+        let remote = onlineResults.filter { seen.insert($0.id).inserted }
+        return (local + remote).sorted { $0.id > $1.id }
     }
 
     var body: some View {
@@ -24,6 +31,25 @@ struct CoverGridView: View {
                     Task {
                         await service.jumpToYear(year)
                     }
+                }
+
+                if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    && (isOnlineSearching || !onlineResults.isEmpty) {
+                    HStack(spacing: 8) {
+                        if isOnlineSearching {
+                            ProgressView()
+                                .controlSize(.small)
+                            Text("正在联网检索三联生活网官方期刊（1995–2026）…")
+                        } else {
+                            Image(systemName: "globe")
+                            Text("联网命中 \(onlineResults.count) 期官方期刊（含往年）")
+                        }
+                        Spacer()
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal)
+                    .padding(.top, 4)
                 }
 
                 if let errorMessage = service.errorMessage {
@@ -79,7 +105,25 @@ struct CoverGridView: View {
                 }
             }
             .navigationTitle("三联生活周刊")
-            .searchable(text: $searchText, prompt: "搜索期号、封面标题或目录文章")
+            .searchable(text: $searchText, prompt: "搜索期号、标题，支持联网查 2024 等往年")
+            .onChange(of: searchText) { _, newValue in
+                onlineSearchTask?.cancel()
+                let query = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !query.isEmpty else {
+                    onlineResults = []
+                    isOnlineSearching = false
+                    return
+                }
+                onlineSearchTask = Task {
+                    try? await Task.sleep(for: .milliseconds(350))
+                    guard !Task.isCancelled else { return }
+                    isOnlineSearching = true
+                    let results = await OnlineIssueSearchService.search(query: query)
+                    guard !Task.isCancelled else { return }
+                    onlineResults = results
+                    isOnlineSearching = false
+                }
+            }
             .refreshable {
                 await service.refreshLatestIssues()
             }

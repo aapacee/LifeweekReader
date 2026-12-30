@@ -44,6 +44,18 @@ struct IssueDetailView: View {
                 .padding(.vertical, 6)
             }
 
+            if issue.articles.isEmpty {
+                Section {
+                    Text("该期来自三联生活网在线期刊库，暂未收录完整目录。")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    if let url = issue.officialURL {
+                        Link("前往三联生活网查看本期", destination: url)
+                            .font(.subheadline.weight(.medium))
+                    }
+                }
+            }
+
             ForEach(groupedSections, id: \.section) { group in
                 Section(group.section) {
                     ForEach(group.items) { article in

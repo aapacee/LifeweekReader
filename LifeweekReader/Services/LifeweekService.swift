@@ -12,9 +12,9 @@ final class LifeweekService {
     var errorMessage: String?
     var loadMoreError: String?
 
-    /// 顶部年份快速跳转：nil 表示全部年份
-    var selectedYear: Int? = nil
-    let availableYears: [Int?] = [nil, 2026, 2025]
+    /// 顶部年份快速跳转：默认 2026 年，覆盖官方数字刊 1995–2026 全部年份
+    var selectedYear: Int? = 2026
+    let availableYears: [Int?] = OnlineIssueSearchService.allYears.map { Optional($0) }
 
     private var currentPage = 1
     private var nextCursor: String? = nil
@@ -39,6 +39,17 @@ final class LifeweekService {
         nextCursor = nil
         defer { isLoading = false }
 
+        // 2024 及更早年份直接联网读取三联生活网官方期刊库
+        if let year = selectedYear, year < 2025 {
+            let remote = await OnlineIssueSearchService.fetchYear(year)
+            self.issues = remote
+            self.nextCursor = nil
+            self.hasMore = false
+            self.errorMessage = remote.isEmpty ? "\(year) 年在线期刊加载失败，请检查网络" : nil
+            self.lastUpdated = Date()
+            return
+        }
+
         do {
             let request = IssuePageRequest(
                 page: 1,
@@ -60,7 +71,7 @@ final class LifeweekService {
     /// 无限下滑加载下一页更早的期数
     @MainActor
     func loadMoreIssues() async {
-        guard !isLoading, !isLoadingMore, hasMore else { return }
+        guard !isLoading, !isLoadingMore, hasMore, (selectedYear ?? 2026) >= 2025 else { return }
         isLoadingMore = true
         loadMoreError = nil
         defer { isLoadingMore = false }
