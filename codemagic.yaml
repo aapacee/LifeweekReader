@@ -36,7 +36,8 @@ workflows:
           cd build/ipa
           rm -f sanlian.ipa
           zip -r -q sanlian.ipa Payload
-          ls -lh sanlian.ipa
+          cp sanlian.ipa sanlian-v1.6.ipa
+          ls -lh sanlian.ipa sanlian-v1.6.ipa
       - name: 可选：若已配置 GITHUB_TOKEN 则自动上传到 v1.6 Release
         script: |
           if [ -z "$GITHUB_TOKEN" ]; then
@@ -44,16 +45,16 @@ workflows:
             exit 0
           fi
           export GH_TOKEN="$GITHUB_TOKEN"
-          gh release upload v1.6 build/ipa/sanlian.ipa --clobber \
+          gh release upload v1.6 build/ipa/sanlian-v1.6.ipa --clobber \
             --repo aapacee/LifeweekReader || \
-            gh release create v1.6 build/ipa/sanlian.ipa \
+            gh release create v1.6 build/ipa/sanlian-v1.6.ipa \
               --repo aapacee/LifeweekReader \
               --title "三联生活周刊 v1.6" \
-              --notes "## v1.6 更新内容（v1.0–v1.4 历史版本保留）
-          - **目录点击即读**：点击目录中任意一篇文章，直接在 App 内打开阅读页。
-          - **Apple Books 风格排版**：衬线字体、舒展行距、纸感底色；右上角可调字号与三种主题。
-          - **全部年份改用官方真实目录**：1995–2026 共 1415 期、约 5.5 万篇文章统一使用三联官方目录。
-          - **正文阅读**：App 内加载并排版展示官方试读正文。"
+              --notes "## v1.6 更新内容（v1.0–v1.5 历史版本保留）
+          - **修正构建工具链与 SDK**：上一版误用了旧版 Xcode（iOS 18.5 SDK），现改为最新版 Xcode（iOS 26.6 SDK）构建，最低系统版本 27.0。
+          - **试读正文改用苹方**：正文、导语与标题统一使用苹果「苹方」字体。
+          - **数字显示更统一**：正文数字采用等宽齐线数字（lining + tabular），不再一大一小。
+          - **安装包带版本号**：附件名为 sanlian-v1.6.ipa。"
     artifacts:
-      - build/ipa/sanlian.ipa
+      - build/ipa/sanlian-v1.6.ipa
       - /tmp/xcodebuild_logs/*.log

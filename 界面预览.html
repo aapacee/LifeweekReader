@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三联生活周刊 · 阅读器 v1.6 界面预览</title>
+<style>
+  :root{
+    --bg:#efeae1; --ink:#1d1a15; --sub:#6e6659; --line:#dcd3c4;
+    --card:#fffdf8; --red:#b8271f; --red-soft:#f3dcd8;
+    --paper:#f4efe4; --phone:#0f0e0c;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;
+    background:radial-gradient(1200px 600px at 50% -100px,#f8f4ec,#e9e3d7);
+    color:var(--ink); min-height:100vh; padding:32px 24px 64px;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:6px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{width:46px;height:46px;border-radius:11px;background:linear-gradient(160deg,#c8281f,#9e1a13);
+    color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;
+    box-shadow:0 6px 18px rgba(184,39,31,.28);letter-spacing:-1px}
+  h1{font-size:24px;margin:0;letter-spacing:.2px}
+  .meta{font-size:13px;color:var(--sub);margin-top:4px}
+  .badge{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--red-soft);color:var(--red);
+    font-weight:600;letter-spacing:.3px}
+  .note{margin:18px 0 26px;font-size:13px;color:var(--sub);line-height:1.8;
+    background:rgba(255,253,248,.75);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+  .note b{color:var(--ink)}
+
+  /* tabs */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 26px}
+  .tabs button{border:1px solid var(--line);background:#fffdf8;color:var(--sub);font:inherit;font-size:14px;
+    padding:9px 18px;border-radius:999px;cursor:pointer;transition:.18s}
+  .tabs button:hover{border-color:#c9bda8;color:var(--ink)}
+  .tabs button.on{background:var(--ink);border-color:var(--ink);color:#fffdf8;font-weight:600}
+
+  .stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:34px;align-items:start;justify-content:center}
+  .panel{display:none}
+  .panel.on{display:block}
+  .stage-inner{display:flex;gap:38px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+
+  /* phone */
+  .phone{width:366px;flex:0 0 366px}
+  .screen{width:366px;height:760px;background:#faf7f1;border:11px solid var(--phone);border-radius:46px;
+    overflow:hidden;position:relative;box-shadow:0 30px 60px -22px rgba(40,32,20,.45),0 2px 0 rgba(255,255,255,.6) inset}
+  .status{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 30px;
+    font-size:13px;font-weight:600;color:#1d1a15;position:relative;z-index:5}
+  .status .dots{display:flex;gap:4px;align-items:center}
+  .status i{display:block;width:14px;height:8px;border:1.4px solid currentColor;border-radius:2.5px;opacity:.85}
+  .status i::after{content:"";display:block;width:8px;height:4px;margin:1px;background:currentColor;border-radius:1px}
+
+  .cap{margin-top:14px;text-align:center;font-size:13px;color:var(--sub);line-height:1.6}
+  .cap b{color:var(--ink);font-weight:600}
+
+  /* home screen */
+  .home-top{padding:4px 20px 0}
+  .search{height:36px;border-radius:11px;background:#ece5d8;display:flex;align-items:center;gap:8px;
+    padding:0 12px;color:#8d8374;font-size:14px}
+  .search svg{opacity:.6}
+  .years{display:flex;gap:7px;overflow-x:auto;padding:12px 20px 10px;scrollbar-width:none}
+  .years::-webkit-scrollbar{display:none}
+  .year{flex:0 0 auto;font-size:13px;color:#6c6355;padding:6px 12px;border-radius:999px;border:1px solid #e2d9c9;
+    background:#fbf8f2;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .year.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:4px 20px 18px;overflow:hidden;height:590px}
+  .issue{cursor:pointer}
+  .cover{aspect-ratio:3/4;border-radius:7px;overflow:hidden;position:relative;box-shadow:0 8px 18px -8px rgba(40,30,15,.45)}
+  .cover .mast{position:absolute;top:9px;left:10px;font-size:9px;letter-spacing:1.4px;color:rgba(255,255,255,.9);font-weight:700}
+  .cover .num{position:absolute;top:24px;left:10px;font-size:9px;color:rgba(255,255,255,.72)}
+  .cover .ttl{position:absolute;left:10px;right:10px;bottom:12px;color:#fff;font-weight:800;font-size:15px;
+    line-height:1.32;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+  .cover .shape{position:absolute;inset:0}
+  .issue .name{margin-top:7px;font-size:12px;color:#3b352b;line-height:1.45;font-weight:500;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+  .issue .date{font-size:11px;color:#9a9080;margin-top:2px;font-variant-numeric:tabular-nums}
+
+  /* detail */
+  .detail-head{display:flex;gap:14px;padding:6px 20px 14px}
+  .detail-head .cover{width:92px;flex:0 0 92px;aspect-ratio:3/4}
+  .detail-head .cover .ttl{font-size:10px;left:7px;right:7px;bottom:8px}
+  .detail-head .cover .mast{font-size:7px;top:6px;left:7px}
+  .detail-head .cover .num{display:none}
+  .detail-info{flex:1;min-width:0;padding-top:4px}
+  .detail-info h2{font-size:18px;margin:0 0 6px;line-height:1.35}
+  .detail-info p{margin:0;font-size:12px;color:var(--sub);line-height:1.7}
+  .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;background:#efe7d9;color:#7a6f5c;margin-top:8px}
+  .rule{height:1px;background:var(--line);margin:0 20px}
+  .toc{height:508px;overflow:hidden;padding:6px 0 0}
+  .section-title{font-size:12px;color:var(--red);font-weight:700;letter-spacing:.6px;padding:14px 20px 6px}
+  .row{display:flex;align-items:center;gap:10px;padding:11px 20px;border-bottom:1px solid #eee7da}
+  .row .t{flex:1;font-size:14px;line-height:1.45;color:#241f18}
+  .row .p{font-size:11px;color:#a39a8a;font-variant-numeric:tabular-nums}
+  .row svg{opacity:.28}
+
+  /* reader */
+  .reader{height:760px;overflow:hidden;display:flex;flex-direction:column;position:relative;transition:background .25s}
+  .reader[data-theme="paper"]{background:#f4efe4;color:#221e18}
+  .reader[data-theme="white"]{background:#fff;color:#1b1b1b}
+  .reader[data-theme="dark"]{background:#141412;color:#d9d2c4}
+  .reader .bar{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;
+    font-size:13px;flex:0 0 46px;position:relative;z-index:3}
+  .reader .bar .back{display:flex;align-items:center;gap:3px;font-weight:500;opacity:.85}
+  .reader .bar .aa{font-size:16px;font-weight:600;padding:4px 10px;border-radius:9px;cursor:pointer;user-select:none}
+  .reader .bar .aa:hover{background:rgba(0,0,0,.06)}
+  .reader[data-theme="dark"] .bar .aa:hover{background:rgba(255,255,255,.1)}
+  .reader .body{flex:1;overflow:hidden;padding:4px 24px 0;font-family:"PingFang SC","Microsoft YaHei UI","Microsoft YaHei",-apple-system,sans-serif}
+  .reader h1{font-size:23px;line-height:1.42;margin:6px 0 12px;font-weight:700;letter-spacing:-.2px}
+  .reader .kicker{font-size:12px;letter-spacing:1px;opacity:.6;margin-bottom:6px}
+  .reader .byline{font-size:12.5px;opacity:.62;margin-bottom:18px;font-variant-numeric:tabular-nums}
+  .reader p{font-size:var(--fs,17px);line-height:1.9;margin:0 0 16px;letter-spacing:.01em;
+    font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1;text-align:justify}
+  .reader .num-hl{background:linear-gradient(transparent 62%, rgba(184,39,31,.16) 0)}
+  .reader .paywall{margin:6px 22px 0;padding:16px 16px;border-radius:14px;font-size:12.5px;line-height:1.75;
+    background:rgba(184,39,31,.07);border:1px solid rgba(184,39,31,.22);color:#8f2a1f}
+  .reader[data-theme="dark"] .paywall{background:rgba(230,150,120,.1);border-color:rgba(230,150,120,.25);color:#e0b0a0}
+  .reader .paywall b{display:block;font-size:13px;margin-bottom:4px}
+  .fade{position:absolute;left:0;right:0;bottom:0;height:120px;pointer-events:none;
+    background:linear-gradient(transparent, var(--fade,#f4efe4))}
+  .reader[data-theme="white"] .fade{--fade:#fff}
+  .reader[data-theme="dark"] .fade{--fade:#141412}
+
+  /* Aa sheet */
+  .sheet{position:absolute;left:10px;right:10px;bottom:10px;border-radius:18px;padding:16px 18px 14px;
+    background:rgba(255,253,248,.94);backdrop-filter:blur(14px);border:1px solid rgba(120,105,80,.2);
+    box-shadow:0 18px 40px -14px rgba(30,22,10,.4);z-index:6;transform:translateY(140%);transition:.32s cubic-bezier(.2,.8,.2,1)}
+  .sheet.open{transform:translateY(0)}
+  .sheet .lbl{font-size:12px;color:#7b7160;margin-bottom:9px;letter-spacing:.4px}
+  .themes{display:flex;gap:10px;margin-bottom:14px}
+  .theme{flex:1;border-radius:12px;padding:10px 0;text-align:center;font-size:12px;border:1.6px solid #e6ddcd;
+    background:#fbf8f1;color:#5d5444;cursor:pointer;transition:.15s}
+  .theme.on{border-color:var(--red);color:var(--red);font-weight:600;background:#fdf1ef}
+  .theme .sw{width:22px;height:22px;border-radius:50%;margin:0 auto 6px;border:1px solid rgba(0,0,0,.12)}
+  .fsrow{display:flex;align-items:center;gap:12px}
+  .fsrow button{width:34px;height:34px;border-radius:50%;border:1px solid #e2d8c7;background:#fffdf8;font:inherit;
+    font-weight:600;color:#4a4133;cursor:pointer}
+  .fsbar{flex:1;height:4px;border-radius:4px;background:#e8dfcf;position:relative}
+  .fsbar span{position:absolute;top:-5px;width:14px;height:14px;border-radius:50%;background:var(--red);
+    box-shadow:0 2px 6px rgba(184,39,31,.4);transition:left .2s}
+  .fsval{font-size:12px;color:#7b7160;width:44px;text-align:right;font-variant-numeric:tabular-nums}
+
+  /* compare strip */
+  .compare{max-width:900px;margin:0 auto;background:#fffdf8;border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+  .compare h3{margin:0 0 4px;font-size:16px}
+  .compare .sub{font-size:12.5px;color:var(--sub);margin-bottom:20px}
+  .cmp-row{display:grid;grid-template-columns:120px 1fr 1fr;gap:14px;align-items:center;padding:13px 0;border-top:1px solid #efe8db;font-size:13.5px}
+  .cmp-row .k{color:var(--sub)}
+  .old,.new{padding:10px 14px;border-radius:10px;font-variant-numeric:tabular-nums}
+  .old{background:#f6ebe9;color:#a3402f;text-decoration:line-through;text-decoration-color:rgba(163,64,47,.45)}
+  .new{background:#eaf3ea;color:#22633a;font-weight:600}
+  .tag{font-size:10.5px;padding:2px 7px;border-radius:5px;margin-right:8px;vertical-align:1px}
+  .tag.o{background:#f6ebe9;color:#a3402f}
+  .tag.n{background:#eaf3ea;color:#22633a}
+
+  footer{margin-top:40px;text-align:center;font-size:12px;color:#9a9080;line-height:1.8}
+  @media (max-width:820px){
+    .cmp-row{grid-template-columns:1fr;gap:8px}
+    .phone{flex:0 0 366px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">三联</div>
+      <div>
+        <h1>三联生活周刊 · 阅读器 <span class="badge">v1.6 界面预览</span></h1>
+        <div class="meta">Windows 本地预览页 · 纯静态还原，用于查看成品效果与本次改动</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="note">
+    <b>说明：</b>这是一个网页版的界面还原（非真机截图）。这里展示的是 v1.6 的目标效果：顶部年份栏为纯数字加「年」、无千分位逗号（如 <b>2010年</b> 而不是 <b>2,010 年</b>）；试读正文使用苹果「苹方」字体，数字统一为等宽齐线（lining + tabular），不再出现一大一小、高低不齐；其余界面结构保持 v1.0–v1.5 一致。
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-tab="all" class="on">全部界面</button>
+    <button data-tab="home">首页 · 封面网格</button>
+    <button data-tab="detail">目录 · 整本目录</button>
+    <button data-tab="reader">阅读 · Apple Books 排版</button>
+    <button data-tab="diff">本次改动对比</button>
+  </div>
+
+  <!-- ============ 全部界面 ============ -->
+  <section class="panel on" id="panel-all">
+    <div class="stage-inner">
+      <div class="phone">
+        <div class="screen" id="screenHomeClone"></div>
+        <div class="cap"><b>首页</b><br>年份栏 2026年…1995年，无逗号</div>
+      </div>
+      <div class="phone">
+        <div class="screen" id="screenDetailClone"></div>
+        <div class="cap"><b>期刊目录</b><br>官方栏目分组，点条目进入阅读</div>
+      </div>
+      <div class="phone">
+        <div class="screen" id="screenReaderClone"></div>
+        <div class="cap"><b>阅读页</b><br>苹方正文 + 等宽数字，Aa 可调</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 单个面板（JS 克隆） ============ -->
+  <section class="panel" id="panel-home"><div class="stage-inner" id="slot-home"></div></section>
+  <section class="panel" id="panel-detail"><div class="stage-inner" id="slot-detail"></div></section>
+  <section class="panel" id="panel-reader"><div class="stage-inner" id="slot-reader"></div></section>
+
+  <!-- ============ 对比 ============ -->
+  <section class="panel" id="panel-diff">
+    <div class="compare">
+      <h3>v1.5 → v1.6 改了什么</h3>
+      <div class="sub">以下为本次修复的核心变化，直接对应你截图里画圈的位置。</div>
+      <div class="cmp-row">
+        <div class="k">年份栏显示</div>
+        <div class="old"><span class="tag o">v1.5</span>2,010 年　2,008 年　2,006 年</div>
+        <div class="new"><span class="tag n">v1.6</span>2010年　2008年　2006年</div>
+      </div>
+      <div class="cmp-row">
+        <div class="k">原因</div>
+        <div class="old">SwiftUI 把整数插值当数字做本地化格式化，自动加千分位并留空格</div>
+        <div class="new">改用 Text(verbatim:) 纯文本输出，并同步处理字号/命中数/页码</div>
+      </div>
+      <div class="cmp-row">
+        <div class="k">正文与数字</div>
+        <div class="old">衬线英文字体 + 默认数字字形，数字有高有低</div>
+        <div class="new">苹方 + 等宽齐线数字（lining-nums tabular-nums），整段对齐</div>
+      </div>
+      <div class="cmp-row">
+        <div class="k">构建工具链</div>
+        <div class="old">误用运行器自带的旧版 Xcode 16.4（iOS 18.5 SDK）</div>
+        <div class="new">自动选择最新版 Xcode（iOS 26.6 SDK）；最低系统 27.0 不变</div>
+      </div>
+      <div class="cmp-row">
+        <div class="k">安装包命名</div>
+        <div class="old">sanlian.ipa</div>
+        <div class="new">sanlian-v1.6.ipa（附件名带版本号）</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    三联生活周刊 · 阅读器 v1.6 界面预览 · 仅用于本地查看效果，数据为示例内容
+  </footer>
+</div>
+
+<script>
+/* ---------- 数据 ---------- */
+const YEARS = [2026,2025,2024,2023,2022,2021,2020,2019,2018,2017,2016,2015,2014,2013,2012,2011,2010,2009,2008,2007,2006,2005,2004,2003,2002,2001,2000,1999,1998,1997,1996,1995];
+
+const COVERS = [
+  {n:'2026年第14期', d:'2026 · 04.06', t:'物理AI与中国机会', c:['#b3261e','#6d1410'], k:'ai'},
+  {n:'2026年第13期', d:'2026 · 03.30', t:'县城消费新样本', c:['#1f4e5f','#0d2c38'], k:'wave'},
+  {n:'2026年第12期', d:'2026 · 03.23', t:'我们为什么需要公园', c:['#2f6b46','#173d27'], k:'leaf'},
+  {n:'2026年第11期', d:'2026 · 03.16', t:'新中产的收入焦虑', c:['#8a5a2b','#4f3116'], k:'bars'},
+  {n:'2026年第10期', d:'2026 · 03.09', t:'人工智能的下一站', c:['#3d3a8c','#1f1d55'], k:'grid'},
+  {n:'2026年第9期',  d:'2026 · 03.02', t:'春天的旅行', c:['#c06a3a','#7d3d1c'], k:'sun'},
+  {n:'2026年第8期',  d:'2026 · 02.23', t:'养老院的年轻人', c:['#7a4b6e','#45283d'], k:'ring'},
+  {n:'2026年第7/8期',d:'2026 · 02.16', t:'春节特刊：回家', c:['#a52a2a','#5e1414'], k:'sun'}
+];
+
+const TOC = [
+  {s:'卷首语', a:[{t:'在技术浪潮里保持清醒', p:2}]},
+  {s:'封面故事', a:[
+    {t:'物理AI：当机器开始理解世界', p:18},
+    {t:'从大模型到实体智能的最后一公里', p:24},
+    {t:'中国机会：制造底盘与算法跃迁', p:30},
+    {t:'一位算法工程师的 2026 年工作笔记', p:38}
+  ]},
+  {s:'社会', a:[
+    {t:'县城里的新消费样本', p:52},
+    {t:'公园为什么成了城市的新客厅', p:60}
+  ]},
+  {s:'经济', a:[
+    {t:'中产收入焦虑的四个来源', p:70},
+    {t:'AI 投资热背后的估值逻辑', p:78}
+  ]},
+  {s:'文化', a:[
+    {t:'重读〈赤壁赋〉：在变动中安顿自己', p:88}
+  ]}
+];
+
+const BODY = [
+  '2026 年，全球人工智能投资规模达到 <span class="num-hl">1,200 亿美元</span>，其中投向具身智能与物理 AI 的比例首次超过 <span class="num-hl">37.5%</span>。数字背后，是一场从屏幕走向工厂、仓库与街道的迁移。',
+  '过去 18 个月里，一家人形机器人公司的单台成本从 68 万元降到 19.8 万元，降幅 70.9%。当硬件不再是门槛，真正稀缺的是对真实世界的理解能力。',
+  '“模型在文本里很聪明，但把它放到一个 40 摄氏度的车间，它可能连门都推不开。”一位工程师这样描述他们的 2026 年。'
+];
+
+/* ---------- 工具 ---------- */
+function coverHTML(x){
+  const shapes = {
+    ai:`<div class="shape" style="background:radial-gradient(circle at 62% 38%, rgba(255,190,120,.85), rgba(255,120,60,.15) 42%, transparent 62%), repeating-linear-gradient(115deg, rgba(255,255,255,.07) 0 2px, transparent 2px 12px)"></div>`,
+    wave:`<div class="shape" style="background:repeating-radial-gradient(circle at 80% 120%, rgba(120,220,230,.22) 0 12px, transparent 12px 26px)"></div>`,
+    leaf:`<div class="shape" style="background:radial-gradient(ellipse at 25% 75%, rgba(150,230,140,.28), transparent 55%), radial-gradient(circle at 78% 22%, rgba(255,240,170,.2), transparent 40%)"></div>`,
+    bars:`<div class="shape" style="background:repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 8%, transparent 8% 16%)"></div>`,
+    grid:`<div class="shape" style="background:linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px) 0 0/26px 26px, linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px) 0 0/26px 26px"></div>`,
+    sun:`<div class="shape" style="background:radial-gradient(circle at 70% 28%, rgba(255,225,150,.75), rgba(255,170,90,.2) 35%, transparent 60%)"></div>`,
+    ring:`<div class="shape" style="background:repeating-radial-gradient(circle at 30% 35%, rgba(255,200,230,.18) 0 8px, transparent 8px 20px)"></div>`
+  };
+  return `<div class="cover" style="background:linear-gradient(155deg, ${x.c[0]}, ${x.c[1]})">
+    ${shapes[x.k]||''}
+    <div class="mast">三联生活周刊</div>
+    <div class="num">${x.n}</div>
+    <div class="ttl">${x.t}</div>
+  </div>`;
+}
+
+/* ---------- 首页 ---------- */
+function buildHome(interactive){
+  const yrChips = YEARS.map(y=>`<span class="year${y===2026?' on':''}">${y}年</span>`).join('');
+  const cards = COVERS.map(x=>`<div class="issue">${coverHTML(x)}<div class="name">${x.t}</div><div class="date">${x.d}</div></div>`).join('');
+  const el = document.createElement('div');
+  el.style.height='100%';
+  el.innerHTML = `
+    <div class="status"><span>9:41</span><span class="dots"><span>●●●</span><i></i></span></div>
+    <div class="home-top">
+      <div class="search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span>搜索</span>
+      </div>
+    </div>
+    <div class="years">${yrChips}</div>
+    <div class="grid">${cards}</div>
+  `;
+  return el;
+}
+
+/* ---------- 目录 ---------- */
+function buildDetail(){
+  const el = document.createElement('div');
+  el.style.height='100%';
+  const rows = TOC.map(sec=>`
+    <div class="section-title">${sec.s}</div>
+    ${sec.a.map(a=>`<div class="row">
+      <div class="t">${a.t}</div>
+      <div class="p">P.${a.p}</div>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M9 5l7 7-7 7"/></svg>
+    </div>`).join('')}
+  `).join('');
+  el.innerHTML = `
+    <div class="status"><span>9:41</span><span class="dots"><span>●●●</span><i></i></span></div>
+    <div class="detail-head">
+      <div style="width:92px;flex:0 0 92px">${coverHTML(COVERS[0])}</div>
+      <div class="detail-info">
+        <h2>2026年第14期</h2>
+        <p>总第 1128 期 · 2026 年 4 月 6 日出版<br>《三联生活周刊》数字刊</p>
+        <span class="pill">官方目录 · 全量文章</span>
+      </div>
+    </div>
+    <div class="rule"></div>
+    <div class="toc">${rows}</div>
+  `;
+  return el;
+}
+
+/* ---------- 阅读页 ---------- */
+function buildReader(){
+  const el = document.createElement('div');
+  el.className='reader';
+  el.dataset.theme='paper';
+  el.innerHTML = `
+    <div class="status"><span>9:41</span><span class="dots"><span>●●●</span><i></i></span></div>
+    <div class="bar">
+      <span class="back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M15 5l-7 7 7 7"/></svg>封面故事</span>
+      <span class="aa" title="字号与主题">Aa</span>
+    </div>
+    <div class="body">
+      <div class="kicker">封面故事</div>
+      <h1>物理AI：当机器开始理解世界</h1>
+      <div class="byline">文 / 李静　2026 年 4 月 6 日　阅读约 12 分钟</div>
+      ${BODY.map(p=>`<p>${p}</p>`).join('')}
+    </div>
+    <div class="paywall">
+      <b>试读结束</b>
+      以上为公开试读段落。完整正文需订阅数字刊后在官方渠道阅读。
+    </div>
+    <div class="fade"></div>
+    <div class="sheet">
+      <div class="lbl">字号</div>
+      <div class="fsrow">
+        <button data-act="minus">A-</button>
+        <div class="fsbar"><span style="left:20%"></span></div>
+        <button data-act="plus">A+</button>
+        <div class="fsval">17</div>
+      </div>
+      <div class="lbl" style="margin-top:16px">主题</div>
+      <div class="themes">
+        <div class="theme on" data-theme="paper"><div class="sw" style="background:#f4efe4"></div>纸感</div>
+        <div class="theme" data-theme="white"><div class="sw" style="background:#ffffff"></div>白色</div>
+        <div class="theme" data-theme="dark"><div class="sw" style="background:#141412"></div>夜间</div>
+      </div>
+    </div>
+  `;
+  return el;
+}
+
+function bindReader(root){
+  const reader = root.querySelector('.reader');
+  if(!reader) return;
+  const sheet = reader.querySelector('.sheet');
+  const aa = reader.querySelector('.aa');
+  const bar = reader.querySelector('.fsbar span');
+  const val = reader.querySelector('.fsval');
+  let fs = 17;
+  aa.addEventListener('click', ()=> sheet.classList.toggle('open'));
+  reader.querySelectorAll('.theme').forEach(t=>{
+    t.addEventListener('click', ()=>{
+      reader.querySelectorAll('.theme').forEach(x=>x.classList.remove('on'));
+      t.classList.add('on');
+      reader.dataset.theme = t.dataset.theme;
+    });
+  });
+  reader.querySelectorAll('.fsrow button').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      fs = Math.max(15, Math.min(26, fs + (b.dataset.act==='plus' ? 1 : -1)));
+      val.textContent = fs;
+      reader.querySelector('.body').style.setProperty('--fs', fs+'px');
+      bar.style.left = ((fs-15)/11*100)+'%';
+    });
+  });
+  // 默认展开 Aa 面板，方便预览
+  setTimeout(()=> sheet.classList.add('open'), 400);
+}
+
+/* ---------- 渲染 ---------- */
+function mount(container, builder){
+  const ph = document.createElement('div');
+  ph.className='phone';
+  const sc = document.createElement('div');
+  sc.className='screen';
+  const node = builder();
+  sc.appendChild(node);
+  ph.appendChild(sc);
+  container.appendChild(ph);
+  if(builder===buildReader) bindReader(sc);
+}
+
+/* 填充「全部界面」里预置的三个屏幕 */
+function fillScreen(id, builder){
+  const sc = document.getElementById(id);
+  sc.innerHTML='';
+  const node = builder();
+  if(node.classList.contains('reader')){
+    node.style.height='100%';
+    sc.style.background='transparent';
+  }
+  sc.appendChild(node);
+  if(builder===buildReader) bindReader(sc);
+}
+fillScreen('screenHomeClone', buildHome);
+fillScreen('screenDetailClone', buildDetail);
+fillScreen('screenReaderClone', buildReader);
+
+mount(document.getElementById('slot-home'), buildHome);
+mount(document.getElementById('slot-detail'), buildDetail);
+mount(document.getElementById('slot-reader'), buildReader);
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('#tabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('on');
+  });
+});
+</script>
+</body>
+</html>
