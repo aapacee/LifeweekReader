@@ -1,7 +1,7 @@
 import SwiftUI
 import WebKit
 
-/// App 内文章阅读页：参考 Apple Books 的排版（衬线字体、舒展行距、纸感底色、字号与主题可调）
+/// App 内文章阅读页：参考 Apple Books 的排版（苹方字体、舒展行距、纸感底色、字号与主题可调）
 struct ArticleReaderView: View {
     let issue: MagazineIssue
     let article: ArticleItem
@@ -330,8 +330,10 @@ private enum ReaderHTMLBuilder {
         body {
           margin: 0;
           color: var(--fg);
-          font-family: "New York", "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+          font-family: "PingFang SC", -apple-system, "Helvetica Neue", "Hiragino Sans GB", sans-serif;
           font-size: var(--fs);
+          font-variant-numeric: lining-nums tabular-nums;
+          font-feature-settings: "lnum" 1, "tnum" 1;
           line-height: 1.86;
           letter-spacing: 0.012em;
           -webkit-font-smoothing: antialiased;

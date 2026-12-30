@@ -10,11 +10,42 @@ permissions:
 
 jobs:
   build-ipa:
-    runs-on: macos-15
+    runs-on: macos-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Select Xcode with iOS 27 SDK
+        run: |
+          set -e
+          echo "Available Xcodes:"
+          ls -d /Applications/Xcode*.app 2>/dev/null || true
+          pick=""
+          fallback=""
+          newest=""
+          for app in /Applications/Xcode*.app; do
+            [ -d "$app" ] || continue
+            dev="$app/Contents/Developer"
+            sdks=$(DEVELOPER_DIR="$dev" xcodebuild -showsdks 2>/dev/null || true)
+            if echo "$sdks" | grep -q "iphoneos27.0"; then
+              pick="$app"
+              break
+            fi
+            if echo "$sdks" | grep -q "iphoneos27\."; then
+              if [ -z "$fallback" ]; then fallback="$app"; fi
+            fi
+            if [ -z "$newest" ]; then newest="$app"; fi
+          done
+          if [ -z "$pick" ]; then pick="$fallback"; fi
+          if [ -z "$pick" ]; then pick="$newest"; fi
+          echo "Selected: $pick"
+          if [ -z "$pick" ]; then
+            echo "No Xcode found"; exit 1
+          fi
+          sudo xcode-select -s "$pick"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos || true
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -28,11 +59,14 @@ jobs:
             -scheme LifeweekReader \
             -configuration Release \
             -sdk iphoneos \
+            IPHONEOS_DEPLOYMENT_TARGET=27.0 \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             CONFIGURATION_BUILD_DIR=build/Release-iphoneos \
             build
+          echo "Built SDK:" && /usr/libexec/PlistBuddy -c "Print :DTSDKName" build/Release-iphoneos/LifeweekReader.app/Info.plist
+          echo "MinimumOSVersion:" && /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" build/Release-iphoneos/LifeweekReader.app/Info.plist
           mkdir -p build/ipa/Payload
           cp -r build/Release-iphoneos/LifeweekReader.app build/ipa/Payload/
           cd build/ipa
@@ -47,11 +81,26 @@ jobs:
       - name: Publish Release to GitHub (保留历史版本)
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.5' }}
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.6' }}
         run: |
           # 只新增/更新当前 tag 对应的版本，绝不删除任何历史 Release
-          case "$RELEASE_TAG" in v1.5*) RELEASE_TAG="v1.5";; esac
-          if [ "$RELEASE_TAG" = "v1.5" ]; then
+          case "$RELEASE_TAG" in
+            v1.6*) RELEASE_TAG="v1.6";;
+            v1.5*) RELEASE_TAG="v1.5";;
+          esac
+          VERSION="${RELEASE_TAG#v}"
+          ASSET="build/ipa/sanlian-${VERSION}.ipa"
+          cp build/ipa/sanlian.ipa "$ASSET"
+          ls -lh "$ASSET"
+          if [ "$RELEASE_TAG" = "v1.6" ]; then
+            TITLE="三联生活周刊 v1.6"
+            NOTES="## v1.6 更新内容（v1.0–v1.5 历史版本保留）
+          - **改用 iOS 27.0 SDK 构建**：构建时自动选择带 iOS 27.0 SDK 的 Xcode 工具链，最低系统版本 27.0。
+          - **试读正文改用苹方**：正文、导语与标题统一使用苹果「苹方」字体，阅读更清爽。
+          - **数字显示更统一**：正文数字强制等宽齐线数字（lining + tabular numbers），不再出现一大一小、高低不齐的情况。
+          - **安装包带版本号**：本次发布的 IPA 文件名为 \`sanlian-v1.6.ipa\`，可直接区分版本。
+          - **直接下载**：点击下方 \`sanlian-v1.6.ipa\` 即可直接下载安装，无需解压。"
+          elif [ "$RELEASE_TAG" = "v1.5" ]; then
             TITLE="三联生活周刊 v1.5"
             NOTES="## v1.5 更新内容（v1.0–v1.4 历史版本保留）
           - **修复年份显示**：年份栏此前把四位年份当成数字本地化格式，显示成了「2,010 年」「2,008 年」，现在全部改为纯文本显示，统一为「2026年」「2025年」……「1995年」，不再出现千分位逗号和多余空格。
@@ -97,7 +146,7 @@ jobs:
           - **直接下载**：点击下方 \`sanlian.ipa\` 即可直接下载安装，无需解压。"
           fi
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" build/ipa/sanlian.ipa --clobber
+            gh release upload "$RELEASE_TAG" "$ASSET" --clobber
           else
-            gh release create "$RELEASE_TAG" build/ipa/sanlian.ipa --title "$TITLE" --notes "$NOTES"
+            gh release create "$RELEASE_TAG" "$ASSET" --title "$TITLE" --notes "$NOTES"
           fi
