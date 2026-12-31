@@ -16,28 +16,37 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Select newest Xcode
+      - name: Select newest Xcode (iOS SDK must be >= 26.0)
+        id: xcode
         run: |
-          set -e
-          echo "Available Xcodes:"
-          ls -d /Applications/Xcode*.app 2>/dev/null || true
-          pick=""
-          best=""
+          set -euo pipefail
+          best_app=""
+          best_sdk=""
           for app in /Applications/Xcode*.app; do
             [ -d "$app" ] || continue
-            base=$(basename "$app" .app)
-            ver=$(echo "$base" | sed -E 's/^Xcode_?//')
-            [ -z "$ver" ] && ver="0"
-            if [ -z "$best" ] || [ "$(printf '%s\n%s\n' "$best" "$ver" | sort -V | tail -1)" = "$ver" ]; then
-              best="$ver"
-              pick="$app"
+            dev="$app/Contents/Developer"
+            sdk=$(DEVELOPER_DIR="$dev" xcodebuild -showsdks 2>/dev/null \
+                  | sed -nE 's/.*-sdk iphoneos([0-9]+(\.[0-9]+)*).*/\1/p' \
+                  | sort -V | tail -1 || true)
+            [ -z "$sdk" ] && continue
+            echo "$(basename "$app") -> iphoneos$sdk"
+            if [ -z "$best_sdk" ] || [ "$(printf '%s\n%s\n' "$best_sdk" "$sdk" | sort -V | tail -1)" != "$best_sdk" ]; then
+              best_sdk="$sdk"
+              best_app="$app"
             fi
           done
-          echo "Selected: $pick (version $best)"
-          if [ -z "$pick" ]; then
-            echo "No Xcode found"; exit 1
+          if [ -z "$best_app" ]; then
+            echo "::error::No Xcode with an iOS SDK was found on this runner"
+            exit 1
           fi
-          sudo xcode-select -s "$pick"
+          echo "Best Xcode: $best_app (iPhoneOS $best_sdk SDK)"
+          major="${best_sdk%%.*}"
+          if [ "$major" -lt 26 ]; then
+            echo "::error::Newest iOS SDK on this runner is $best_sdk, which is below the required 26.0. Refusing to build."
+            exit 1
+          fi
+          sudo xcode-select -s "$best_app"
+          echo "sdk=$best_sdk" >> "$GITHUB_OUTPUT"
           xcodebuild -version
           xcodebuild -showsdks | grep -i iphoneos || true
 
@@ -52,7 +61,7 @@ jobs:
           xcodebuild -project LifeweekReader.xcodeproj \
             -scheme LifeweekReader \
             -configuration Release \
-            -sdk iphoneos \
+            -sdk iphoneos${{ steps.xcode.outputs.sdk }} \
             -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
@@ -65,6 +74,33 @@ jobs:
           cp -r build/Release-iphoneos/LifeweekReader.app build/ipa/Payload/
           cd build/ipa
           zip -r sanlian.ipa Payload
+
+      - name: Verify SDK >= 26.0 (hard gate, blocks publishing)
+        run: |
+          set -euo pipefail
+          APP=build/Release-iphoneos/LifeweekReader.app
+          DTSDK=$(/usr/libexec/PlistBuddy -c "Print :DTSDKName" "$APP/Info.plist")
+          MINOS=$(/usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$APP/Info.plist")
+          echo "DTSDKName=$DTSDK"
+          echo "MinimumOSVersion=$MINOS"
+          ver="${DTSDK#iphoneos}"
+          case "$ver" in
+            ''|*[!0-9.]*) echo "::error::Unrecognized DTSDKName: $DTSDK"; exit 1;;
+          esac
+          major="${ver%%.*}"
+          if [ "$major" -lt 26 ]; then
+            echo "::error::Built with $DTSDK (major $major < 26). Refusing to publish this IPA."
+            exit 1
+          fi
+          # 再核对 Mach-O 里记录的链接 SDK（防止 Info.plist 与二进制不一致）
+          vtool -show-build "$APP/LifeweekReader" | tee /tmp/vt.txt
+          bmajor=$(awk '/sdk /{print $2}' /tmp/vt.txt | head -1 | cut -d. -f1)
+          echo "binary linked SDK major=$bmajor"
+          if [ -z "$bmajor" ] || [ "$bmajor" -lt 26 ]; then
+            echo "::error::Binary is linked against iOS SDK major $bmajor (< 26). Refusing to publish."
+            exit 1
+          fi
+          echo "SDK_CHECK_OK: $DTSDK (Xcode $(xcodebuild -version | head -1))"
 
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
@@ -94,6 +130,7 @@ jobs:
           - **去掉多余的清除按钮**：改用自绘搜索框，右侧只保留一个 X，不再出现两个清除按钮。
           - **实时搜索**：输入即搜，不需要按键盘上的搜索键；本地结果即时刷新，联网结果在停止输入约 0.2 秒后自动补齐，并按年份缓存，重复搜索更快。
           - **安装包带版本号**：本次发布的 IPA 文件名为 \`sanlian-v1.7.ipa\`。
+          - **构建 SDK 校验**：构建前自动挑选运行器上 iOS SDK 最新的 Xcode，构建后再核对 Info.plist 与二进制里的 SDK，低于 26.0 直接中断、拒绝发布。本次使用 iPhoneOS 26.5 SDK（Xcode 26.6）。
           - **直接下载**：点击下方 \`sanlian-v1.7.ipa\` 即可直接下载安装，无需解压。"
           elif [ "$RELEASE_TAG" = "v1.6" ]; then
             TITLE="三联生活周刊 v1.6"
