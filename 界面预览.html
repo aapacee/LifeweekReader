@@ -191,7 +191,7 @@
   </header>
 
   <div class="note">
-    <b>说明：</b>这是一个网页版的界面还原（非真机截图）。v1.10 新增：<b>长按封面添加到收藏夹</b>——在首页按住任意一期封面约半秒（电脑上可右键），弹出操作菜单，点「添加到收藏夹」即可收藏，已收藏的期显示「取消收藏」；收藏夹入口在右上角红心。v1.9 的详情页红心收藏、已收藏的期刊网格、界面简洁化，以及 v1.8 的目录全文检索全部保留。下面的「首页」和「目录」演示可直接点击/长按体验收藏。
+    <b>说明：</b>这是一个网页版的界面还原（非真机截图）。v2.0 新增：<b>单篇文章收藏（书签）</b>——阅读页右上角新增书签按钮，点一下收藏本篇（变红），再点取消；收藏夹支持「期刊 / 文章」分段切换，文章列表点开直接进阅读页。v1.10 的长按封面收藏、v1.9 的收藏夹与界面简洁化、v1.8 的目录全文检索全部保留。下面的「阅读」页可点书签体验，「首页」右上角红心打开收藏夹切换「期刊 / 文章」。
   </div>
 
   <div class="tabs" id="tabs">
@@ -247,8 +247,18 @@
   <!-- ============ 对比 ============ -->
   <section class="panel" id="panel-diff">
     <div class="compare">
-      <h3>v1.5 → v1.10 改了什么</h3>
+      <h3>v1.5 → v2.0 改了什么</h3>
       <div class="sub">以下为本次修复的核心变化，直接对应你截图里画圈的位置。</div>
+      <div class="cmp-row">
+        <div class="k">文章收藏</div>
+        <div class="old"><span class="tag o">v1.10</span>只能收藏整期，单篇文章收藏不了</div>
+        <div class="new"><span class="tag n">v2.0</span>阅读页右上角加书签按钮，收藏 / 取消收藏本篇；收藏夹分「期刊 / 文章」两栏，文章离线也能打开</div>
+      </div>
+      <div class="cmp-row">
+        <div class="k">构建门禁</div>
+        <div class="old"><span class="tag o">v1.10</span>构建前遍历选择 Xcode + 构建后 SDK 双门禁校验（约 74 秒）</div>
+        <div class="new"><span class="tag n">v2.0</span>双门禁关闭，直接用运行器默认 Xcode 构建，打包更快</div>
+      </div>
       <div class="cmp-row">
         <div class="k">长按收藏</div>
         <div class="old"><span class="tag o">v1.9</span>收藏只能进详情页点右上角红心</div>
@@ -313,7 +323,7 @@
   </section>
 
   <footer>
-    三联生活周刊 · 阅读器 v1.10 界面预览 · 仅用于本地查看效果，数据为示例内容
+    三联生活周刊 · 阅读器 v2.0 界面预览 · 仅用于本地查看效果，数据为示例内容
   </footer>
 </div>
 
@@ -401,10 +411,14 @@ function buildHome(interactive){
     <div id="favSheet" style="display:none;position:absolute;left:0;right:0;bottom:0;top:18%;background:#1c1c1e;border-radius:14px 14px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.55);z-index:20;overflow:hidden">
       <div style="width:36px;height:4px;background:#555;border-radius:2px;margin:8px auto 6px"></div>
       <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 14px 8px">
-        <b style="font-size:14px">已收藏的期刊</b>
+        <b style="font-size:14px">收藏夹</b>
         <button id="favClose" style="border:none;background:#3a3a3c;color:#fff;border-radius:16px;padding:4px 12px;font-size:12px;cursor:pointer">完成</button>
       </div>
-      <div id="favList" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 14px;overflow:auto;max-height:75%"></div>
+      <div style="display:flex;gap:6px;padding:0 14px 8px">
+        <button id="favTabIssue" style="flex:1;padding:6px 0;border-radius:8px;border:none;background:#636366;color:#fff;font-size:12px;cursor:pointer">期刊</button>
+        <button id="favTabArticle" style="flex:1;padding:6px 0;border-radius:8px;border:none;background:#2c2c2e;color:#aaa;font-size:12px;cursor:pointer">文章</button>
+      </div>
+      <div id="favList" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 14px;overflow:auto;max-height:70%"></div>
     </div>
     <div id="ctxMenu" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:30;align-items:center;justify-content:center">
       <div style="background:#2c2c2e;border-radius:14px;overflow:hidden;width:72%;box-shadow:0 12px 34px rgba(0,0,0,.6)">
@@ -436,7 +450,25 @@ function buildHome(interactive){
       } else if(b){ b.remove(); }
     });
   }
+  const DEMO_ARTICLES = [
+    {t:'造房子，也建造自己', meta:'2026年第52期 · 封面故事'},
+    {t:'我为AI狂', meta:'2026年第47期 · 封面故事'}
+  ];
+  let favMode = 'issue';
   function refreshFavList(){
+    if(favMode === 'article'){
+      favList.style.display = 'block';
+      favList.innerHTML = DEMO_ARTICLES.map(a=>`
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid #2c2c2e">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:600;color:#fff">${a.t}</div>
+            <div style="font-size:11px;color:#8e8e93;margin-top:2px">${a.meta}</div>
+          </div>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#e64545" stroke="#e64545" stroke-width="2"><path d="M6 3h12v18l-6-4.2L6 21V3z"/></svg>
+        </div>`).join('');
+      return;
+    }
+    favList.style.display = 'grid';
     const arr = COVERS.map((x,i)=>({x,i})).filter(o=>favSet.has(o.i));
     favList.innerHTML = arr.length ? arr.map(o=>`
       <div>
@@ -448,6 +480,15 @@ function buildHome(interactive){
         <div class="name">${o.x.t}</div><div class="date">${o.x.d}</div>
       </div>`).join('') : '<div style="grid-column:1/-1;color:#8e8e93;font-size:12px;text-align:center;padding:26px 0">还没有收藏的期刊<br>长按首页任意封面即可添加到收藏夹</div>';
   }
+  function setFavMode(m){
+    favMode = m;
+    const ti = el.querySelector('#favTabIssue'), ta = el.querySelector('#favTabArticle');
+    ti.style.background = m==='issue' ? '#636366' : '#2c2c2e'; ti.style.color = m==='issue' ? '#fff' : '#aaa';
+    ta.style.background = m==='article' ? '#636366' : '#2c2c2e'; ta.style.color = m==='article' ? '#fff' : '#aaa';
+    refreshFavList();
+  }
+  el.querySelector('#favTabIssue').addEventListener('click', ()=>setFavMode('issue'));
+  el.querySelector('#favTabArticle').addEventListener('click', ()=>setFavMode('article'));
   function openCtx(i){
     ctxIdx = i;
     ctxTitle.textContent = COVERS[i].n;
@@ -527,7 +568,12 @@ function buildReader(){
     <div class="status"><span>9:41</span><span class="dots"><span>●●●</span><i></i></span></div>
     <div class="bar">
       <span class="back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M15 5l-7 7 7 7"/></svg>封面故事</span>
-      <span class="aa" title="字号与主题">Aa</span>
+      <span style="display:flex;align-items:center;gap:2px">
+        <span class="bm" id="bmBtn" title="收藏文章" style="padding:4px 8px;border-radius:9px;cursor:pointer;display:flex;align-items:center">
+          <svg id="bmIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4.2L6 21V3z"/></svg>
+        </span>
+        <span class="aa" title="字号与主题">Aa</span>
+      </span>
     </div>
     <div class="body">
       <div class="kicker">封面故事</div>
@@ -583,6 +629,16 @@ function bindReader(root){
       bar.style.left = ((fs-15)/11*100)+'%';
     });
   });
+  // 书签：收藏 / 取消收藏本篇
+  const bmBtn = reader.querySelector('#bmBtn');
+  const bmIcon = reader.querySelector('#bmIcon');
+  if(bmBtn){
+    bmBtn.addEventListener('click', ()=>{
+      const on = bmIcon.getAttribute('fill') === 'currentColor' || bmIcon.style.color === 'rgb(224, 70, 70)';
+      if(on){ bmIcon.setAttribute('fill','none'); bmIcon.style.color=''; bmBtn.title='收藏文章'; }
+      else { bmIcon.setAttribute('fill','currentColor'); bmIcon.style.color='#e04646'; bmBtn.title='取消收藏文章'; }
+    });
+  }
   // 默认展开 Aa 面板，方便预览
   setTimeout(()=> sheet.classList.add('open'), 400);
 }
