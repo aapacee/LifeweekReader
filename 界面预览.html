@@ -323,7 +323,7 @@
   </section>
 
   <footer>
-    三联生活周刊 · 阅读器 v2.1 界面预览 · 仅用于本地查看效果，数据为示例内容
+    三联生活周刊 · 阅读器 v2.3 界面预览 · 仅用于本地查看效果，数据为示例内容
   </footer>
 </div>
 
@@ -551,13 +551,16 @@ function buildDetail(){
       const on = dctxRow.dataset.fav === '1';
       dctxRow.dataset.fav = on ? '0' : '1';
       let h = dctxRow.querySelector('.rowHeart');
-      if(on){ if(h) h.remove(); }
-      else if(!h){
-        h = document.createElement('span');
-        h.className = 'rowHeart';
-        h.style.cssText = 'display:flex;align-items:center';
-        h.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="#e64545"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.4 4.5 6.4 4.5c2.3 0 3.9 1.3 5.6 3.4 1.7-2.1 3.3-3.4 5.6-3.4 4 0 6 4.1 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg>';
-        dctxRow.insertBefore(h, dctxRow.firstChild);
+      if(on){ if(h) h.remove(); dctxRow.style.background = ''; }
+      else {
+        if(!h){
+          h = document.createElement('span');
+          h.className = 'rowHeart';
+          h.style.cssText = 'display:flex;align-items:center';
+          h.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="#e64545"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.4 4.5 6.4 4.5c2.3 0 3.9 1.3 5.6 3.4 1.7-2.1 3.3-3.4 5.6-3.4 4 0 6 4.1 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg>';
+          dctxRow.insertBefore(h, dctxRow.firstChild);
+        }
+        dctxRow.style.background = 'rgba(230,69,69,.16)';
       }
       dctx.style.display = 'none';
     });
@@ -577,6 +580,19 @@ function buildDetail(){
     row.addEventListener('pointerdown', ()=>{ clearTimeout(dPressTimer); dPressTimer = setTimeout(()=>openDCtx(row), 500); });
     ['pointerup','pointerleave','pointercancel','pointermove'].forEach(ev=>row.addEventListener(ev, ()=>clearTimeout(dPressTimer)));
     row.addEventListener('contextmenu', (e)=>{ e.preventDefault(); openDCtx(row); });
+  });
+  // 演示：预置一篇已收藏文章（浅红底色 + 红心）
+  el.querySelectorAll('.row').forEach(row=>{
+    const t = row.querySelector('.t').textContent;
+    if(t.includes('物理AI：当机器开始理解世界')){
+      row.dataset.fav = '1';
+      row.style.background = 'rgba(230,69,69,.16)';
+      const h = document.createElement('span');
+      h.className = 'rowHeart';
+      h.style.cssText = 'display:flex;align-items:center';
+      h.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="#e64545"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.4 4.5 6.4 4.5c2.3 0 3.9 1.3 5.6 3.4 1.7-2.1 3.3-3.4 5.6-3.4 4 0 6 4.1 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg>';
+      row.insertBefore(h, row.firstChild);
+    }
   });
   return el;
 }

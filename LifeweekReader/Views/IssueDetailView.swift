@@ -70,6 +70,12 @@ struct IssueDetailView: View {
                         } label: {
                             ArticleRowView(article: article)
                         }
+                        // 已收藏的文章：整行加浅红底色，和普通行一眼区分
+                        .listRowBackground(
+                            favorites.isArticleFavorited(issue: issue, article: article)
+                                ? AnyView(Color.red.opacity(0.16))
+                                : nil
+                        )
                         // 长按目录里的文章：弹出收藏菜单（收藏后收藏页该期卡片显示「目录：<本文>」）
                         .contextMenu {
                             Button {
