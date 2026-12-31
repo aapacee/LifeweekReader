@@ -3,8 +3,9 @@ import Observation
 
 /// 收藏期刊存储：全量快照持久化到 UserDefaults，
 /// 即使被收藏期不在当前已加载列表里（如 1995–2024 联网检索到的期），离线也能完整展示封面与目录。
+/// 状态只在主线程（SwiftUI 视图）读写，因此标记 @unchecked Sendable 以满足 Swift 6 严格并发。
 @Observable
-final class FavoriteStore {
+final class FavoriteStore: @unchecked Sendable {
     static let shared = FavoriteStore()
 
     /// 已收藏期刊（按期号倒序：新收藏的在前）
