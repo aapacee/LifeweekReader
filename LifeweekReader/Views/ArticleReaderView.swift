@@ -7,7 +7,6 @@ struct ArticleReaderView: View {
     let article: ArticleItem
 
     @State private var document: ArticleDocument?
-    @State private var articleFavorites = ArticleFavoriteStore.shared
     @State private var isLoading = true
     @State private var errorMessage: String?
     @State private var showStylePanel = false
@@ -24,16 +23,6 @@ struct ArticleReaderView: View {
         .navigationTitle(article.section)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            // 书签：收藏 / 取消收藏本篇（红心书签）
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    articleFavorites.toggle(issue: issue, article: article)
-                } label: {
-                    Image(systemName: articleFavorites.isFavorite(issue: issue, article: article) ? "bookmark.fill" : "bookmark")
-                        .foregroundStyle(articleFavorites.isFavorite(issue: issue, article: article) ? Color.red : Color.primary)
-                }
-                .accessibilityLabel(articleFavorites.isFavorite(issue: issue, article: article) ? "取消收藏文章" : "收藏文章")
-            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     showStylePanel = true

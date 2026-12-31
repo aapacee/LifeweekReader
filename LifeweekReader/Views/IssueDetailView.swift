@@ -2,6 +2,7 @@ import SwiftUI
 
 struct IssueDetailView: View {
     let issue: MagazineIssue
+    @State private var favorites = FavoriteStore.shared
 
     /// 按栏目分组目录（保持目录原有顺序，不依赖页码）
     private var groupedSections: [(section: String, items: [ArticleItem])] {
@@ -68,6 +69,17 @@ struct IssueDetailView: View {
                             ArticleReaderView(issue: issue, article: article)
                         } label: {
                             ArticleRowView(article: article)
+                        }
+                        // 长按目录里的文章：弹出收藏菜单（收藏后收藏页该期卡片显示「目录：<本文>」）
+                        .contextMenu {
+                            Button {
+                                favorites.toggleArticle(issue: issue, article: article)
+                            } label: {
+                                Label(
+                                    favorites.isArticleFavorited(issue: issue, article: article) ? "取消收藏" : "收藏",
+                                    systemImage: favorites.isArticleFavorited(issue: issue, article: article) ? "heart.slash" : "heart"
+                                )
+                            }
                         }
                     }
                 }

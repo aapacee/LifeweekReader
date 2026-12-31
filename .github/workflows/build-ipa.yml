@@ -58,11 +58,12 @@ jobs:
       - name: Publish Release to GitHub (保留历史版本)
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v2.0' }}
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v2.1' }}
         run: |
           command -v gh >/dev/null 2>&1 || brew install gh
           # 只新增/更新当前 tag 对应的版本，绝不删除任何历史 Release
           case "$RELEASE_TAG" in
+            v2.1*) RELEASE_TAG="v2.1";;
             v2.0*) RELEASE_TAG="v2.0";;
             v1.10*) RELEASE_TAG="v1.10";;
             v1.9*) RELEASE_TAG="v1.9";;
@@ -74,7 +75,16 @@ jobs:
           ASSET="build/ipa/sanlian-${RELEASE_TAG}.ipa"
           cp build/ipa/sanlian.ipa "$ASSET"
           ls -lh "$ASSET"
-          if [ "$RELEASE_TAG" = "v2.0" ]; then
+          if [ "$RELEASE_TAG" = "v2.1" ]; then
+            TITLE="三联生活周刊 v2.1"
+            NOTES="## v2.1 更新内容（v1.0–v2.0 历史版本保留）
+          - **收藏夹只保留期刊卡片**：卡片样式与搜索结果一致（封面、期号、标题、「目录：文章」、日期），不再有单独的「文章」标签页。
+          - **目录长按收藏文章**：在期刊目录里长按任意文章弹出「收藏」；收藏后该期进入收藏夹，卡片上显示「目录：<这篇文章>」（例如搜 AI 时命中的《智能眼镜，会成为AI时代的iPhone吗？》）。已收藏同一篇显示「取消收藏」，长按同期的其他文章可替换为那一篇。
+          - **移除阅读页书签与文章收藏列表**：撤回 v2.0 的书签按钮和「期刊 / 文章」分段，界面更简洁。
+          - **期刊收藏保留**：封面长按「添加到收藏夹」、详情页红心、收藏页卡片红心 / 长按取消；离线也能打开。
+          - **安装包带版本号**：本次发布的 IPA 文件名为 \`sanlian-v2.1.ipa\`。
+          - **直接下载**：点击下方 \`sanlian-v2.1.ipa\` 即可直接下载安装，无需解压。"
+          elif [ "$RELEASE_TAG" = "v2.0" ]; then
             TITLE="三联生活周刊 v2.0"
             NOTES="## v2.0 更新内容（v1.0–v1.10 历史版本保留）
           - **单篇文章收藏（书签）**：阅读文章时点右上角的书签即可收藏本篇（变红为已收藏），再点取消；文章与所在期快照一起本地保存，离线也能打开。
