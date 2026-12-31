@@ -17,12 +17,16 @@ struct CoverGridView: View {
         guard !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return local }
         var seen = Set(local.map(\.id))
         let remote = onlineResults.filter { seen.insert($0.id).inserted }
-        return (local + remote).sorted { $0.id > $1.id }
+        return (local + remote).sorted { ($0.sortYear, $0.sortIssue) > ($1.sortYear, $1.sortIssue) }
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
+                // 自绘搜索框：实时搜索、仅保留右侧一个清除按钮（原生 searchable 会多出一个 X）
+                SearchField(text: $searchText)
+                    .padding(.top, 4)
+
                 // 顶部年份快速跳转栏
                 YearQuickJumpBar(
                     years: service.availableYears,
@@ -105,17 +109,19 @@ struct CoverGridView: View {
                 }
             }
             .navigationTitle("三联生活周刊")
-            .searchable(text: $searchText)
+            .scrollDismissesKeyboard(.immediately)
             .onChange(of: searchText) { _, newValue in
                 onlineSearchTask?.cancel()
+                // 输入变化时先清空上一轮联网结果，避免旧结果短暂残留
+                onlineResults = []
                 let query = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !query.isEmpty else {
-                    onlineResults = []
                     isOnlineSearching = false
                     return
                 }
                 onlineSearchTask = Task {
-                    try? await Task.sleep(for: .milliseconds(350))
+                    // 逐字输入时做 220ms 防抖，本地结果即时刷新，联网结果稍后补齐
+                    try? await Task.sleep(for: .milliseconds(220))
                     guard !Task.isCancelled else { return }
                     isOnlineSearching = true
                     let results = await OnlineIssueSearchService.search(query: query)
@@ -145,6 +151,43 @@ struct CoverGridView: View {
                 }
             }
         }
+    }
+}
+
+/// 自绘搜索框：绑定即时生效（输入即搜，无需按键盘搜索键），右侧只保留一个清除按钮
+private struct SearchField: View {
+    @Binding var text: String
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(.secondary)
+
+            TextField("搜索", text: $text)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .focused($isFocused)
+                .font(.system(size: 16))
+
+            if !text.isEmpty {
+                Button {
+                    text = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 16))
+                        .foregroundStyle(Color(.tertiaryLabel))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("清除搜索内容")
+            }
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 38)
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+        .padding(.horizontal)
     }
 }
 

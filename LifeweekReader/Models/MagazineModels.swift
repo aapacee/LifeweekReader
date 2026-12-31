@@ -1,7 +1,7 @@
 import Foundation
 
 /// 单篇文章条目（目录项）
-struct ArticleItem: Identifiable, Codable, Hashable {
+struct ArticleItem: Identifiable, Codable, Hashable, Sendable {
     let id: String
     let title: String
     let author: String?
@@ -13,7 +13,7 @@ struct ArticleItem: Identifiable, Codable, Hashable {
 }
 
 /// 单期《三联生活周刊》数据模型
-struct MagazineIssue: Identifiable, Codable, Hashable {
+struct MagazineIssue: Identifiable, Codable, Hashable, Sendable {
     let id: String
     /// 期号，例如 "2026年第52期" 或 "总第1418期"
     let issueNumber: String
@@ -32,26 +32,57 @@ struct MagazineIssue: Identifiable, Codable, Hashable {
     /// 三联生活网官方在线期刊页（联网搜索结果）
     var officialURL: URL? = nil
 
-    /// 从「2026年第14期」这类字符串中提取年份与年内期号
-    private func parseYearAndIssue(from text: String) -> (year: Int?, issue: Int?) {
-        let runs = text.components(separatedBy: CharacterSet.decimalDigits.inverted).filter { !$0.isEmpty }
-        let numbers = runs.compactMap(Int.init)
-        if numbers.count >= 2 {
-            return (numbers[0], numbers[1])
-        } else if numbers.count == 1 {
-            let n = numbers[0]
-            if n >= 1900 && n <= 2100 {
-                return (n, nil)
-            }
-            return (nil, n)
-        }
-        return (nil, nil)
+    /// 排序键：年份与期内序号（如 2026-14 → (2026, 14)）
+    var sortYear: Int { Int(id.split(separator: "-").first ?? "") ?? 0 }
+    var sortIssue: Int {
+        let parts = id.split(separator: "-")
+        return parts.count > 1 ? (Int(parts[1]) ?? 0) : 0
     }
 
-    /// 用于搜索的综合匹配文本（按期号数字、年份、封面标题、副标题与目录文章匹配）
+    /// 从「2026年第14期」「2026年第7/8期」这类字符串中提取年份与期号（合刊返回多个期号）
+    private func parseYearAndIssues(from text: String) -> (year: Int?, issues: [Int]) {
+        let runs = text.components(separatedBy: CharacterSet.decimalDigits.inverted).filter { !$0.isEmpty }
+        let numbers = runs.compactMap(Int.init)
+        guard !numbers.isEmpty else { return (nil, []) }
+        if numbers.count == 1 {
+            let n = numbers[0]
+            if (1900...2100).contains(n) { return (n, []) }
+            return (nil, [n])
+        }
+        if (1900...2100).contains(numbers[0]) {
+            return (numbers[0], Array(numbers.dropFirst()))
+        }
+        return (nil, numbers)
+    }
+
+    /// 是否为「纯期号/年份」检索（如 14、第14期、2026-14、2026年第14期、2026）
+    private func isStrictNumberQuery(_ text: String) -> Bool {
+        let allowed = CharacterSet(charactersIn: "0123456789第年期-—–/／.．,，、· 　")
+        var hasDigit = false
+        for scalar in text.unicodeScalars {
+            if CharacterSet.decimalDigits.contains(scalar) { hasDigit = true }
+            else if !allowed.contains(scalar) { return false }
+        }
+        return hasDigit
+    }
+
+    /// 搜索匹配：
+    /// - 纯数字/期号检索（如「14」）只按期号精确匹配，返回每一年的第 14 期，不再误命中标题、目录里的数字
+    /// - 文本检索（如「友谊」）仍按期号、封面标题、副标题与目录文章匹配
     func matches(query: String) -> Bool {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return true }
+
+        if isStrictNumberQuery(q) {
+            let queryParts = parseYearAndIssues(from: q)
+            let ownParts = parseYearAndIssues(from: issueNumber)
+            guard queryParts.year != nil || !queryParts.issues.isEmpty else { return false }
+            if let queryYear = queryParts.year, queryYear != ownParts.year { return false }
+            if !queryParts.issues.isEmpty {
+                guard ownParts.issues.contains(where: { queryParts.issues.contains($0) }) else { return false }
+            }
+            return true
+        }
 
         // 文本包含匹配
         if issueNumber.localizedCaseInsensitiveContains(q) { return true }
@@ -62,19 +93,6 @@ struct MagazineIssue: Identifiable, Codable, Hashable {
             (article.author?.localizedCaseInsensitiveContains(q) ?? false) ||
             article.section.localizedCaseInsensitiveContains(q)
         }) {
-            return true
-        }
-
-        // 期号智能匹配：输入「14」「第14期」「2026年第14期」「2026-14」均能命中对应期数
-        let qParts = parseYearAndIssue(from: q)
-        let ownParts = parseYearAndIssue(from: issueNumber)
-        if let queryIssue = qParts.issue, let ownIssue = ownParts.issue, queryIssue == ownIssue {
-            if let queryYear = qParts.year {
-                return queryYear == ownParts.year
-            }
-            return true
-        }
-        if let queryYear = qParts.year, qParts.issue == nil, queryYear == ownParts.year {
             return true
         }
         return false

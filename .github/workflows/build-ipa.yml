@@ -75,10 +75,11 @@ jobs:
       - name: Publish Release to GitHub (保留历史版本)
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.6' }}
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.7' }}
         run: |
           # 只新增/更新当前 tag 对应的版本，绝不删除任何历史 Release
           case "$RELEASE_TAG" in
+            v1.7*) RELEASE_TAG="v1.7";;
             v1.6*) RELEASE_TAG="v1.6";;
             v1.5*) RELEASE_TAG="v1.5";;
           esac
@@ -86,7 +87,15 @@ jobs:
           ASSET="build/ipa/sanlian-${VERSION}.ipa"
           cp build/ipa/sanlian.ipa "$ASSET"
           ls -lh "$ASSET"
-          if [ "$RELEASE_TAG" = "v1.6" ]; then
+          if [ "$RELEASE_TAG" = "v1.7" ]; then
+            TITLE="三联生活周刊 v1.7"
+            NOTES="## v1.7 更新内容（v1.0–v1.6 历史版本保留）
+          - **搜索更精确**：输入纯数字（如「14」「第14期」「2026-14」）只按期号精确匹配，列出 1995–2026 每一年的第 14 期，不再把标题、目录里带「14」的期刊混进结果；合刊（如第 7/8 期）输入 7 或 8 都能命中。
+          - **去掉多余的清除按钮**：改用自绘搜索框，右侧只保留一个 X，不再出现两个清除按钮。
+          - **实时搜索**：输入即搜，不需要按键盘上的搜索键；本地结果即时刷新，联网结果在停止输入约 0.2 秒后自动补齐，并按年份缓存，重复搜索更快。
+          - **安装包带版本号**：本次发布的 IPA 文件名为 \`sanlian-v1.7.ipa\`。
+          - **直接下载**：点击下方 \`sanlian-v1.7.ipa\` 即可直接下载安装，无需解压。"
+          elif [ "$RELEASE_TAG" = "v1.6" ]; then
             TITLE="三联生活周刊 v1.6"
             NOTES="## v1.6 更新内容（v1.0–v1.5 历史版本保留）
           - **修正构建工具链与 SDK**：上一版误用了运行器自带的旧版 Xcode（iOS 18.5 SDK），现已改为自动挑选运行器上最新版 Xcode（iOS 26.6 SDK）构建，最低系统版本仍为 27.0。

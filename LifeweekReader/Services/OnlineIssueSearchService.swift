@@ -9,6 +9,14 @@ enum OnlineIssueSearchService {
     static let latestYear = 2026
     static let allYears: [Int] = Array((earliestYear...latestYear).reversed())
 
+    /// 按年份缓存官方期刊列表：实时搜索逐字输入时避免重复请求，输入「14」后再输「140」可秒回
+    private actor YearCache {
+        static let shared = YearCache()
+        private var store: [Int: [MagazineIssue]] = [:]
+        func value(for year: Int) -> [MagazineIssue]? { store[year] }
+        func save(_ items: [MagazineIssue], for year: Int) { store[year] = items }
+    }
+
     private struct APIResponse: Decodable {
         let model: Model?
         struct Model: Decodable {
@@ -43,15 +51,17 @@ enum OnlineIssueSearchService {
         let years = detectedYear(in: trimmed).map { [$0] } ?? allYears
         var all: [MagazineIssue] = []
 
-        // 分批并发请求，避免一次性发起过多连接
-        let batchSize = 6
+        // 分批并发请求，避免一次性发起过多连接；每批之间响应取消，输入变化时尽快停下
+        let batchSize = 8
         var index = 0
         while index < years.count {
+            if Task.isCancelled { return [] }
             let batch = Array(years[index..<min(index + batchSize, years.count)])
             index += batch.count
             let matched = await withTaskGroup(of: [MagazineIssue].self) { group in
                 for year in batch {
                     group.addTask {
+                        if Task.isCancelled { return [] }
                         let items = await fetchYear(year)
                         return items.filter { $0.matches(query: trimmed) }
                     }
@@ -66,11 +76,13 @@ enum OnlineIssueSearchService {
         var seen = Set<String>()
         return all
             .filter { seen.insert($0.id).inserted }
-            .sorted { $0.id > $1.id }
+            .sorted { ($0.sortYear, $0.sortIssue) > ($1.sortYear, $1.sortIssue) }
     }
 
     /// 获取指定年份的全部官方期刊（供年份切换与联网搜索共用）
     static func fetchYear(_ year: Int) async -> [MagazineIssue] {
+        if let cached = await YearCache.shared.value(for: year) { return cached }
+
         var components = URLComponents(string: endpoint)
         components?.queryItems = [
             URLQueryItem(name: "lineType", value: "1"),
@@ -90,8 +102,10 @@ enum OnlineIssueSearchService {
             }
             let decoded = try JSONDecoder().decode(APIResponse.self, from: data)
             let list = decoded.model?.list ?? []
-            return list.compactMap { issue(from: $0) }
-                .sorted { $0.id > $1.id }
+            let items = list.compactMap { issue(from: $0) }
+                .sorted { ($0.sortYear, $0.sortIssue) > ($1.sortYear, $1.sortIssue) }
+            await YearCache.shared.save(items, for: year)
+            return items
         } catch {
             return []
         }
