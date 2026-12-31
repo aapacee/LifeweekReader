@@ -128,8 +128,7 @@ jobs:
             v1.6*) RELEASE_TAG="v1.6";;
             v1.5*) RELEASE_TAG="v1.5";;
           esac
-          VERSION="${RELEASE_TAG#v}"
-          ASSET="build/ipa/sanlian-${VERSION}.ipa"
+          ASSET="build/ipa/sanlian-${RELEASE_TAG}.ipa"
           cp build/ipa/sanlian.ipa "$ASSET"
           ls -lh "$ASSET"
           if [ "$RELEASE_TAG" = "v1.7" ]; then
