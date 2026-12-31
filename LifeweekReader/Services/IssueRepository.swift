@@ -150,6 +150,24 @@ struct MockIssueRepository: IssueRepository {
             1: ("岭南地理", "岭南山海格局、商贸传统与地方文化")
         ]
 
+        // 2025–2026 缺失期数的官方封面主题（来源：三联生活网官方期刊接口期名，已逐期与封面核对）
+        let official2026Topics: [Int: String] = [
+            9: "中女转型", 10: "大科学时代", 11: "永宁游神，出行", 12: "美以伊：战争的逻辑",
+            15: "“厂二代”接班", 19: "此事究竟浩渺", 20: "中国新特产", 21: "“情感生意”调查",
+            22: "沉默的蜜蜂", 25: "重走唐诗之路", 26: "AI时代，选择什么专业", 27: "沿着湄公河",
+            28: "夏日阅读", 29: "芯片", 31: "不内容 无生存", 32: "NPD大流行", 33: "更年期的“答案之书”",
+            34: "贾科长在行动", 35: "在大学 这样成人", 36: "野生动物进城", 37: "怎么睡个好觉",
+            38: "或许能写出十行好诗", 39: "最美古蜀道"
+        ]
+        let official2025Topics: [Int: String] = [
+            3: "环球寻味记", 4: "环球寻味记", 5: "爱情难题", 6: "爱情难题", 7: "教育之变",
+            8: "手作之都 景德镇", 9: "我要在现场", 10: "没有朋友的青春期", 11: "国漫突变时刻",
+            12: "“中国制造”前史", 13: "看见更年期", 14: "人形机器人，来了", 26: "苏州制造",
+            27: "诗无济于事：重读穆旦", 28: "夏日美食", 29: "皮特凯恩岛：全世界最孤独的地方",
+            30: "神秘的西夏：从西夏陵到黑水城", 32: "夏日阅读", 33: "“苏超”启示录",
+            34: "脑机接口：人类与AI共处之道？", 39: "父子关系"
+        ]
+
         var result: [MagazineIssue] = []
         let calendar = Calendar(identifier: .gregorian)
         var currentDate = DateComponents(calendar: calendar, year: 2026, month: 12, day: 28).date ?? Date()
@@ -163,13 +181,17 @@ struct MockIssueRepository: IssueRepository {
             let id = String(format: "%d-%02d", year, issueInYear)
             let issueNumber = "\(year)年第\(issueInYear)期"
             let dateStr = formatter.string(from: currentDate)
-            let topic: (String, String)
+            let topic: (String, String?)
             if year == 2026, let verified = verified2026Topics[issueInYear] {
-                topic = verified
+                topic = (verified.0, verified.1)
             } else if year == 2025, let verified = verified2025Topics[issueInYear] {
-                topic = verified
+                topic = (verified.0, verified.1)
+            } else if year == 2026, let official = official2026Topics[issueInYear] {
+                topic = (official, nil)
+            } else if year == 2025, let official = official2025Topics[issueInYear] {
+                topic = (official, nil)
             } else {
-                topic = ("\(issueNumber) 封面专题", "该期封面主题待补充，可配置真实 feedURL 实时获取")
+                topic = ("\(issueNumber) 封面专题", nil)
             }
 
             // 目录改用三联生活网官方目录（含文章 ID），支持点开在 App 内阅读

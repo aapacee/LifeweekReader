@@ -41,22 +41,22 @@ workflows:
           cd build/ipa
           rm -f sanlian.ipa
           zip -r -q sanlian.ipa Payload
-          cp sanlian.ipa sanlian-v2.5.ipa
-          ls -lh sanlian.ipa sanlian-v2.5.ipa
-      - name: 可选：若已配置 GITHUB_TOKEN 则自动上传到 v2.5 Release
+          cp sanlian.ipa sanlian-v2.6.ipa
+          ls -lh sanlian.ipa sanlian-v2.6.ipa
+      - name: 可选：若已配置 GITHUB_TOKEN 则自动上传到 v2.6 Release
         script: |
           if [ -z "$GITHUB_TOKEN" ]; then
             echo "未配置 GITHUB_TOKEN，跳过上传；请从构建产物下载 sanlian.ipa"
             exit 0
           fi
           export GH_TOKEN="$GITHUB_TOKEN"
-          gh release upload v2.5 build/ipa/sanlian-v2.5.ipa --clobber \
+          gh release upload v2.6 build/ipa/sanlian-v2.6.ipa --clobber \
             --repo aapacee/LifeweekReader || \
-            gh release create v2.5 build/ipa/sanlian-v2.5.ipa \
+            gh release create v2.6 build/ipa/sanlian-v2.6.ipa \
               --repo aapacee/LifeweekReader \
-              --title "三联生活周刊 v2.5" \
-              --notes "## v2.5 更新内容
-          - **搜索时长按卡片直接收藏命中的文章**：搜索词语（如「AI」）时，卡片下方显示「目录：命中文章」，长按该卡片弹出「收藏文章」，点一下就把这一期的这篇文章收进收藏夹（卡片显示「目录：<这篇文章>」），不再只是收藏整期。"
+              --title "三联生活周刊 v2.6" \
+              --notes "## v2.6 更新内容
+          - **补全 2025–2026 全部期的封面主题**：此前有 44 期显示为「封面专题」占位标题，现全部换成官方期名；1995–2026 全部期均有真实主题。"
     artifacts:
-      - build/ipa/sanlian-v2.5.ipa
+      - build/ipa/sanlian-v2.6.ipa
       - /tmp/xcodebuild_logs/*.log
