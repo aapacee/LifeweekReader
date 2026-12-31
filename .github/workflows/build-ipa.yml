@@ -22,6 +22,7 @@ jobs:
           set -euo pipefail
           best_app=""
           best_sdk=""
+          best_xc=""
           for app in /Applications/Xcode*.app; do
             [ -d "$app" ] || continue
             dev="$app/Contents/Developer"
@@ -29,9 +30,15 @@ jobs:
                   | sed -nE 's/.*-sdk iphoneos([0-9]+(\.[0-9]+)*).*/\1/p' \
                   | sort -V | tail -1 || true)
             [ -z "$sdk" ] && continue
-            echo "$(basename "$app") -> iphoneos$sdk"
-            if [ -z "$best_sdk" ] || [ "$(printf '%s\n%s\n' "$best_sdk" "$sdk" | sort -V | tail -1)" != "$best_sdk" ]; then
+            xc=$(echo "$(basename "$app" .app)" | sed -E 's/^Xcode_?//')
+            [ -z "$xc" ] && xc="0"
+            echo "$(basename "$app") -> iphoneos$sdk (Xcode $xc)"
+            # 先比 iOS SDK 版本，SDK 相同再比 Xcode 版本，始终选最新
+            if [ -z "$best_sdk" ] \
+               || [ "$(printf '%s\n%s\n' "$best_sdk" "$sdk" | sort -V | tail -1)" != "$best_sdk" ] \
+               || { [ "$sdk" = "$best_sdk" ] && [ "$(printf '%s\n%s\n' "$best_xc" "$xc" | sort -V | tail -1)" != "$best_xc" ]; }; then
               best_sdk="$sdk"
+              best_xc="$xc"
               best_app="$app"
             fi
           done
@@ -39,7 +46,7 @@ jobs:
             echo "::error::No Xcode with an iOS SDK was found on this runner"
             exit 1
           fi
-          echo "Best Xcode: $best_app (iPhoneOS $best_sdk SDK)"
+          echo "Best Xcode: $best_app (Xcode $best_xc, iPhoneOS $best_sdk SDK)"
           major="${best_sdk%%.*}"
           if [ "$major" -lt 26 ]; then
             echo "::error::Newest iOS SDK on this runner is $best_sdk, which is below the required 26.0. Refusing to build."
