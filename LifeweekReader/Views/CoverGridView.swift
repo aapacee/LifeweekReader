@@ -41,25 +41,35 @@ struct CoverGridView: View {
                 } else {
                     LazyVGrid(columns: columns, spacing: 20) {
                         ForEach(Array(displayedIssues.enumerated()), id: \.element.id) { index, issue in
+                            let trimmedQuery = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+                            let tocMatch = trimmedQuery.isEmpty ? nil : issue.firstTOCMatch(query: trimmedQuery)
                             Button {
                                 selectedIssue = issue
                             } label: {
-                                CoverCardView(
-                                    issue: issue,
-                                    tocMatch: searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                                        ? nil : issue.firstTOCMatch(query: searchText)
-                                )
+                                CoverCardView(issue: issue, tocMatch: tocMatch)
                             }
                             .buttonStyle(.plain)
-                            // 长按弹出菜单：添加到收藏夹 / 取消收藏
+                            // 长按弹出菜单：搜索命中目录文章时直接收藏这篇文章；否则收藏 / 取消收藏整期
                             .contextMenu {
-                                Button {
-                                    favorites.toggle(issue)
-                                } label: {
-                                    Label(
-                                        favorites.isFavorite(issue.id) ? "取消收藏" : "添加到收藏夹",
-                                        systemImage: favorites.isFavorite(issue.id) ? "heart.slash" : "heart"
-                                    )
+                                if let tocMatch {
+                                    let isArticleFav = favorites.isArticleFavorited(issue: issue, articleTitle: tocMatch)
+                                    Button {
+                                        favorites.toggleArticle(issue: issue, articleTitle: tocMatch)
+                                    } label: {
+                                        Label(
+                                            isArticleFav ? "取消收藏" : "收藏文章",
+                                            systemImage: isArticleFav ? "heart.slash" : "heart"
+                                        )
+                                    }
+                                } else {
+                                    Button {
+                                        favorites.toggle(issue)
+                                    } label: {
+                                        Label(
+                                            favorites.isFavorite(issue.id) ? "取消收藏" : "添加到收藏夹",
+                                            systemImage: favorites.isFavorite(issue.id) ? "heart.slash" : "heart"
+                                        )
+                                    }
                                 }
                             }
                             .onAppear {

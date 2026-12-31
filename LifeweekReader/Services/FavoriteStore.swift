@@ -74,7 +74,11 @@ final class FavoriteStore: @unchecked Sendable {
     }
 
     func isArticleFavorited(issue: MagazineIssue, article: ArticleItem) -> Bool {
-        favorites.contains(where: { $0.id == issue.id && $0.articleTitles.contains(article.title) })
+        isArticleFavorited(issue: issue, articleTitle: article.title)
+    }
+
+    func isArticleFavorited(issue: MagazineIssue, articleTitle: String) -> Bool {
+        favorites.contains(where: { $0.id == issue.id && $0.articleTitles.contains(articleTitle) })
     }
 
     /// 收藏 / 取消收藏整期（封面长按、详情页红心）
@@ -92,9 +96,14 @@ final class FavoriteStore: @unchecked Sendable {
     /// - 该期未收藏 → 收藏该期并记下这篇
     /// - 该期已收藏 → 追加这篇（同篇再次长按则取消这篇；取消后该期没有收藏文章了则整期移出收藏夹）
     func toggleArticle(issue: MagazineIssue, article: ArticleItem) {
+        toggleArticle(issue: issue, articleTitle: article.title)
+    }
+
+    /// 同上，按文章标题收藏/取消（搜索结果卡片长按「收藏文章」时只有命中的标题，没有完整 ArticleItem）
+    func toggleArticle(issue: MagazineIssue, articleTitle: String) {
         if let idx = favorites.firstIndex(where: { $0.id == issue.id }) {
             var titles = favorites[idx].articleTitles
-            if let existing = titles.firstIndex(of: article.title) {
+            if let existing = titles.firstIndex(of: articleTitle) {
                 titles.remove(at: existing)
                 if titles.isEmpty {
                     favorites.remove(at: idx)
@@ -102,12 +111,12 @@ final class FavoriteStore: @unchecked Sendable {
                     favorites[idx] = FavoriteIssue(issue: issue, articleTitles: titles, savedAt: Date())
                 }
             } else {
-                titles.append(article.title)
+                titles.append(articleTitle)
                 favorites[idx] = FavoriteIssue(issue: issue, articleTitles: titles, savedAt: Date())
             }
             favorites = Self.sorted(favorites)
         } else {
-            favorites.append(FavoriteIssue(issue: issue, articleTitles: [article.title], savedAt: Date()))
+            favorites.append(FavoriteIssue(issue: issue, articleTitles: [articleTitle], savedAt: Date()))
             favorites = Self.sorted(favorites)
         }
         save()

@@ -58,12 +58,13 @@ jobs:
       - name: Publish Release to GitHub (保留历史版本)
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v2.4' }}
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v2.5' }}
         run: |
           command -v gh >/dev/null 2>&1 || brew install gh
           # 只新增/更新当前 tag 对应的版本，绝不删除任何历史 Release
           # 发布说明规则：只写本版新增/变化的改动，不重复旧版本已有功能，不写「历史版本保留」「安装包带版本号」「直接下载」等固定话术
           case "$RELEASE_TAG" in
+            v2.5*) RELEASE_TAG="v2.5";;
             v2.4*) RELEASE_TAG="v2.4";;
             v2.3*) RELEASE_TAG="v2.3";;
             v2.2*) RELEASE_TAG="v2.2";;
@@ -79,7 +80,11 @@ jobs:
           ASSET="build/ipa/sanlian-${RELEASE_TAG}.ipa"
           cp build/ipa/sanlian.ipa "$ASSET"
           ls -lh "$ASSET"
-          if [ "$RELEASE_TAG" = "v2.4" ]; then
+          if [ "$RELEASE_TAG" = "v2.5" ]; then
+            TITLE="三联生活周刊 v2.5"
+            NOTES="## v2.5 更新内容
+          - **搜索时长按卡片直接收藏命中的文章**：搜索词语（如「AI」）时，卡片下方显示「目录：命中文章」，长按该卡片弹出「收藏文章」，点一下就把这一期的这篇文章收进收藏夹（卡片显示「目录：<这篇文章>」），不再只是收藏整期。"
+          elif [ "$RELEASE_TAG" = "v2.4" ]; then
             TITLE="三联生活周刊 v2.4"
             NOTES="## v2.4 更新内容
           - **收藏文章底色提亮**：目录里已收藏的文章，底色从暗红半透明改为与右上角红心同色的亮红实底，文字改白色，对比度更高。"

@@ -191,7 +191,7 @@
   </header>
 
   <div class="note">
-    <b>说明：</b>这是一个网页版的界面还原（非真机截图）。v2.1 调整：<b>收藏夹只保留期刊卡片</b>（样式与搜索结果一致：封面、期号、标题、「目录：文章」、日期）；<b>目录里长按文章</b>弹出「收藏」，同一期可收藏多篇，收藏卡片逐行显示「目录：&lt;每篇文章&gt;」；去掉 v2.0 的「文章」标签页和阅读页书签。首页右上角红心打开收藏夹可看效果，目录页长按任意文章（电脑上可右键）可体验收藏。
+    <b>说明：</b>这是一个网页版的界面还原（非真机截图）。v2.1 调整：<b>收藏夹只保留期刊卡片</b>（样式与搜索结果一致：封面、期号、标题、「目录：文章」、日期）；<b>目录里长按文章</b>弹出「收藏」，同一期可收藏多篇，收藏卡片逐行显示「目录：&lt;每篇文章&gt;」；<b>搜索时卡片显示「目录：命中文章」，长按卡片直接「收藏文章」；去掉 v2.0 的「文章」标签页和阅读页书签。首页右上角红心打开收藏夹可看效果，目录页长按任意文章（电脑上可右键）可体验收藏。
   </div>
 
   <div class="tabs" id="tabs">
@@ -323,7 +323,7 @@
   </section>
 
   <footer>
-    三联生活周刊 · 阅读器 v2.4 界面预览 · 仅用于本地查看效果，数据为示例内容
+    三联生活周刊 · 阅读器 v2.5 界面预览 · 仅用于本地查看效果，数据为示例内容
   </footer>
 </div>
 
@@ -769,11 +769,31 @@ function buildSearch(){
     </div>
     <div class="sstat" id="searchStat"></div>
     <div class="sgrid" id="searchGrid"></div>
+    <div id="sCtx" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:30;align-items:center;justify-content:center">
+      <div style="background:#2c2c2e;border-radius:14px;overflow:hidden;width:74%;box-shadow:0 12px 34px rgba(0,0,0,.6)">
+        <div id="sCtxTitle" style="padding:11px 14px;font-size:12px;color:#a1a1a6;text-align:center;border-bottom:1px solid #3a3a3c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+        <button id="sCtxFav" style="width:100%;padding:13px;background:none;border:none;color:#ff5a5a;font-size:14px;cursor:pointer">收藏文章</button>
+        <button id="sCtxCancel" style="width:100%;padding:13px;background:none;border:none;color:#fff;font-size:14px;border-top:1px solid #3a3a3c;cursor:pointer">取消</button>
+      </div>
+    </div>
   `;
   const input = el.querySelector('#searchInput');
   const stat = el.querySelector('#searchStat');
   const grid = el.querySelector('#searchGrid');
   const clear = el.querySelector('#searchClear');
+  const favArts = new Set();
+  const ctxBox = el.querySelector('#sCtx');
+  const ctxTitle = el.querySelector('#sCtxTitle');
+  const ctxFav = el.querySelector('#sCtxFav');
+  let ctxCard = null, ctxHit = null;
+  el.querySelector('#sCtxCancel').addEventListener('click', ()=>{ ctxBox.style.display = 'none'; });
+  ctxBox.addEventListener('click', (e)=>{ if(e.target === ctxBox) ctxBox.style.display = 'none'; });
+  ctxFav.addEventListener('click', ()=>{
+    if(!ctxHit) return;
+    if(favArts.has(ctxHit)) favArts.delete(ctxHit); else favArts.add(ctxHit);
+    ctxBox.style.display = 'none';
+    render();
+  });
   function render(){
     const q = input.value;
     const list = searchFilter(q);
@@ -785,8 +805,26 @@ function buildSearch(){
     grid.innerHTML = list.map(x=>{
       const hit = tocHit(x, q);
       const tocLine = hit ? `<div class="date" style="color:#b3261e">目录 · ${highlight(hit, q)}</div>` : '';
-      return `<div class="issue">${coverHTML({n:x.year+'年第'+x.issue+'期', t:x.t, c:x.c, k:x.k})}<div class="name">${highlight(x.t, q)}</div>${tocLine}<div class="date">${x.d}</div></div>`;
+      return `<div class="issue" style="position:relative">${coverHTML({n:x.year+'年第'+x.issue+'期', t:x.t, c:x.c, k:x.k})}<div class="name">${highlight(x.t, q)}</div>${tocLine}<div class="date">${x.d}</div></div>`;
     }).join('');
+    // 长按搜索结果卡片（命中目录文章时）：弹出「收藏文章 / 取消收藏」
+    grid.querySelectorAll('.issue').forEach((card, i)=>{
+      const x = list[i];
+      const hit = tocHit(x, q);
+      if(!hit) return;
+      if(favArts.has(hit) && !card.querySelector('.favBadge')){
+        const b = document.createElement('span');
+        b.className = 'favBadge';
+        b.style.cssText = 'position:absolute;top:6px;right:6px;width:24px;height:24px;background:#e64545;border-radius:50%;display:flex;align-items:center;justify-content:center';
+        b.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.4 4.5 6.4 4.5c2.3 0 3.9 1.3 5.6 3.4 1.7-2.1 3.3-3.4 5.6-3.4 4 0 6 4.1 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg>';
+        card.appendChild(b);
+      }
+      let timer = null;
+      const open = ()=>{ ctxTitle.textContent = '目录：' + hit; ctxFav.textContent = favArts.has(hit) ? '取消收藏' : '收藏文章'; ctxCard = card; ctxHit = hit; ctxBox.style.display = 'flex'; };
+      card.addEventListener('pointerdown', ()=>{ clearTimeout(timer); timer = setTimeout(open, 500); });
+      ['pointerup','pointerleave','pointercancel','pointermove'].forEach(ev=>card.addEventListener(ev, ()=>clearTimeout(timer)));
+      card.addEventListener('contextmenu', (e)=>{ e.preventDefault(); open(); });
+    });
   }
   input.addEventListener('input', render);
   clear.addEventListener('click', ()=>{ input.value=''; render(); input.focus(); });

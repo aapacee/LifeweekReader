@@ -41,22 +41,22 @@ workflows:
           cd build/ipa
           rm -f sanlian.ipa
           zip -r -q sanlian.ipa Payload
-          cp sanlian.ipa sanlian-v2.4.ipa
-          ls -lh sanlian.ipa sanlian-v2.4.ipa
-      - name: 可选：若已配置 GITHUB_TOKEN 则自动上传到 v2.4 Release
+          cp sanlian.ipa sanlian-v2.5.ipa
+          ls -lh sanlian.ipa sanlian-v2.5.ipa
+      - name: 可选：若已配置 GITHUB_TOKEN 则自动上传到 v2.5 Release
         script: |
           if [ -z "$GITHUB_TOKEN" ]; then
             echo "未配置 GITHUB_TOKEN，跳过上传；请从构建产物下载 sanlian.ipa"
             exit 0
           fi
           export GH_TOKEN="$GITHUB_TOKEN"
-          gh release upload v2.4 build/ipa/sanlian-v2.4.ipa --clobber \
+          gh release upload v2.5 build/ipa/sanlian-v2.5.ipa --clobber \
             --repo aapacee/LifeweekReader || \
-            gh release create v2.4 build/ipa/sanlian-v2.4.ipa \
+            gh release create v2.5 build/ipa/sanlian-v2.5.ipa \
               --repo aapacee/LifeweekReader \
-              --title "三联生活周刊 v2.4" \
-              --notes "## v2.4 更新内容
-          - **收藏文章底色提亮**：目录里已收藏的文章，底色从暗红半透明改为与右上角红心同色的亮红实底，文字改白色，对比度更高。"
+              --title "三联生活周刊 v2.5" \
+              --notes "## v2.5 更新内容
+          - **搜索时长按卡片直接收藏命中的文章**：搜索词语（如「AI」）时，卡片下方显示「目录：命中文章」，长按该卡片弹出「收藏文章」，点一下就把这一期的这篇文章收进收藏夹（卡片显示「目录：<这篇文章>」），不再只是收藏整期。"
     artifacts:
-      - build/ipa/sanlian-v2.4.ipa
+      - build/ipa/sanlian-v2.5.ipa
       - /tmp/xcodebuild_logs/*.log
