@@ -46,7 +46,8 @@ jobs:
           mkdir -p build/ipa/Payload
           cp -r build/Release-iphoneos/LifeweekReader.app build/ipa/Payload/
           cd build/ipa
-          zip -r sanlian.ipa Payload
+          # 最快压缩级别（1）：小工程几秒完成，产物略大不影响安装
+          zip -r -1 -q sanlian.ipa Payload
 
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
