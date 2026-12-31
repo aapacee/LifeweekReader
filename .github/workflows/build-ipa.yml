@@ -83,6 +83,15 @@ jobs:
           MINOS=$(/usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$APP/Info.plist")
           echo "DTSDKName=$DTSDK"
           echo "MinimumOSVersion=$MINOS"
+          # 最低系统版本必须 >= 27.0：低于 27.0 的包直接拒绝发布（27 以下设备不给安装）
+          min_major="${MINOS%%.*}"
+          case "$min_major" in
+            ''|*[!0-9]*) echo "::error::Unrecognized MinimumOSVersion: $MINOS"; exit 1;;
+          esac
+          if [ "$min_major" -lt 27 ]; then
+            echo "::error::MinimumOSVersion is $MINOS (< 27.0). Refusing to publish."
+            exit 1
+          fi
           ver="${DTSDK#iphoneos}"
           case "$ver" in
             ''|*[!0-9.]*) echo "::error::Unrecognized DTSDKName: $DTSDK"; exit 1;;
@@ -100,7 +109,7 @@ jobs:
             echo "::error::Binary is linked against iOS SDK major $bmajor (< 26). Refusing to publish."
             exit 1
           fi
-          echo "SDK_CHECK_OK: $DTSDK (Xcode $(xcodebuild -version | head -1))"
+          echo "SDK_CHECK_OK: $DTSDK, MinimumOSVersion=$MINOS (Xcode $(xcodebuild -version | head -1))"
 
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
@@ -131,6 +140,7 @@ jobs:
           - **实时搜索**：输入即搜，不需要按键盘上的搜索键；本地结果即时刷新，联网结果在停止输入约 0.2 秒后自动补齐，并按年份缓存，重复搜索更快。
           - **安装包带版本号**：本次发布的 IPA 文件名为 \`sanlian-v1.7.ipa\`。
           - **构建 SDK 校验**：构建前自动挑选运行器上 iOS SDK 最新的 Xcode，构建后再核对 Info.plist 与二进制里的 SDK，低于 26.0 直接中断、拒绝发布。本次使用 iPhoneOS 26.5 SDK（Xcode 26.6）。
+          - **最低系统版本 27.0**：`MinimumOSVersion` 固定为 27.0，iOS 27 以下的设备无法安装；工作流同时校验该字段，低于 27.0 拒绝发布。
           - **直接下载**：点击下方 \`sanlian-v1.7.ipa\` 即可直接下载安装，无需解压。"
           elif [ "$RELEASE_TAG" = "v1.6" ]; then
             TITLE="三联生活周刊 v1.6"
