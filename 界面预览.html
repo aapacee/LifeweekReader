@@ -191,7 +191,7 @@
   </header>
 
   <div class="note">
-    <b>说明：</b>这是一个网页版的界面还原（非真机截图）。v1.9 重点：<b>收藏功能</b>——期刊目录页右上角的「关闭」改为红心收藏按钮（点一下收藏、再点取消），主界面右上角新增「已收藏的期刊」入口（红心样式），收藏后即使离线也能从收藏页打开该期；同时<b>去掉了首页那两行无效信息</b>（联网命中提示 / 本地数据提示），界面更简洁。v1.8 的目录全文检索与期号精确匹配全部保留。下面的「首页」和「目录」演示可直接点击体验收藏。
+    <b>说明：</b>这是一个网页版的界面还原（非真机截图）。v1.10 新增：<b>长按封面添加到收藏夹</b>——在首页按住任意一期封面约半秒（电脑上可右键），弹出操作菜单，点「添加到收藏夹」即可收藏，已收藏的期显示「取消收藏」；收藏夹入口在右上角红心。v1.9 的详情页红心收藏、已收藏的期刊网格、界面简洁化，以及 v1.8 的目录全文检索全部保留。下面的「首页」和「目录」演示可直接点击/长按体验收藏。
   </div>
 
   <div class="tabs" id="tabs">
@@ -247,8 +247,13 @@
   <!-- ============ 对比 ============ -->
   <section class="panel" id="panel-diff">
     <div class="compare">
-      <h3>v1.5 → v1.9 改了什么</h3>
+      <h3>v1.5 → v1.10 改了什么</h3>
       <div class="sub">以下为本次修复的核心变化，直接对应你截图里画圈的位置。</div>
+      <div class="cmp-row">
+        <div class="k">长按收藏</div>
+        <div class="old"><span class="tag o">v1.9</span>收藏只能进详情页点右上角红心</div>
+        <div class="new"><span class="tag n">v1.10</span>长按首页任意封面弹出菜单：添加到收藏夹 / 取消收藏，收藏夹入口在右上角红心</div>
+      </div>
       <div class="cmp-row">
         <div class="k">收藏期刊</div>
         <div class="old"><span class="tag o">v1.8</span>期刊目录页右上角是「关闭」按钮，没有收藏功能</div>
@@ -308,7 +313,7 @@
   </section>
 
   <footer>
-    三联生活周刊 · 阅读器 v1.9 界面预览 · 仅用于本地查看效果，数据为示例内容
+    三联生活周刊 · 阅读器 v1.10 界面预览 · 仅用于本地查看效果，数据为示例内容
   </footer>
 </div>
 
@@ -376,7 +381,8 @@ function coverHTML(x){
 /* ---------- 首页 ---------- */
 function buildHome(interactive){
   const yrChips = YEARS.map(y=>`<span class="year${y===2026?' on':''}">${y}年</span>`).join('');
-  const cards = COVERS.map(x=>`<div class="issue">${coverHTML(x)}<div class="name">${x.t}</div><div class="date">${x.d}</div></div>`).join('');
+  const favSet = new Set([0, COVERS.length-1]); // 演示用初始收藏
+  const cards = COVERS.map((x,i)=>`<div class="issue" data-idx="${i}" style="position:relative">${coverHTML(x)}<div class="name">${x.t}</div><div class="date">${x.d}</div></div>`).join('');
   const el = document.createElement('div');
   el.style.height='100%';
   el.innerHTML = `
@@ -398,22 +404,80 @@ function buildHome(interactive){
         <b style="font-size:14px">已收藏的期刊</b>
         <button id="favClose" style="border:none;background:#3a3a3c;color:#fff;border-radius:16px;padding:4px 12px;font-size:12px;cursor:pointer">完成</button>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 14px;overflow:auto;max-height:75%">
-        ${[COVERS[0], COVERS[COVERS.length-1]].map(x=>`
-          <div>
-            <div style="position:relative">${coverHTML(x)}
-              <span style="position:absolute;top:6px;right:6px;width:24px;height:24px;background:#e64545;border-radius:50%;display:flex;align-items:center;justify-content:center">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.4 4.5 6.4 4.5c2.3 0 3.9 1.3 5.6 3.4 1.7-2.1 3.3-3.4 5.6-3.4 4 0 6 4.1 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg>
-              </span>
-            </div>
-            <div class="name">${x.t}</div><div class="date">${x.d}</div>
-          </div>`).join('')}
+      <div id="favList" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 14px;overflow:auto;max-height:75%"></div>
+    </div>
+    <div id="ctxMenu" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:30;align-items:center;justify-content:center">
+      <div style="background:#2c2c2e;border-radius:14px;overflow:hidden;width:72%;box-shadow:0 12px 34px rgba(0,0,0,.6)">
+        <div id="ctxTitle" style="padding:11px 14px;font-size:12px;color:#a1a1a6;text-align:center;border-bottom:1px solid #3a3a3c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+        <button id="ctxFav" style="width:100%;padding:13px;background:none;border:none;color:#ff5a5a;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px"></button>
+        <button id="ctxCancel" style="width:100%;padding:13px;background:none;border:none;color:#fff;font-size:14px;border-top:1px solid #3a3a3c;cursor:pointer">取消</button>
       </div>
     </div>
   `;
   const sheet = el.querySelector('#favSheet');
-  el.querySelector('#favBtn').addEventListener('click', ()=>{ sheet.style.display = sheet.style.display==='none' ? 'block' : 'none'; });
+  const favList = el.querySelector('#favList');
+  const ctx = el.querySelector('#ctxMenu');
+  const ctxTitle = el.querySelector('#ctxTitle');
+  const ctxFav = el.querySelector('#ctxFav');
+  let ctxIdx = -1;
+
+  function refreshBadges(){
+    el.querySelectorAll('.issue').forEach(card=>{
+      const i = Number(card.dataset.idx);
+      let b = card.querySelector('.favBadge');
+      if(favSet.has(i)){
+        if(!b){
+          b = document.createElement('span');
+          b.className = 'favBadge';
+          b.style.cssText = 'position:absolute;top:6px;right:6px;width:24px;height:24px;background:#e64545;border-radius:50%;display:flex;align-items:center;justify-content:center';
+          b.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.4 4.5 6.4 4.5c2.3 0 3.9 1.3 5.6 3.4 1.7-2.1 3.3-3.4 5.6-3.4 4 0 6 4.1 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg>';
+          card.appendChild(b);
+        }
+      } else if(b){ b.remove(); }
+    });
+  }
+  function refreshFavList(){
+    const arr = COVERS.map((x,i)=>({x,i})).filter(o=>favSet.has(o.i));
+    favList.innerHTML = arr.length ? arr.map(o=>`
+      <div>
+        <div style="position:relative">${coverHTML(o.x)}
+          <span style="position:absolute;top:6px;right:6px;width:24px;height:24px;background:#e64545;border-radius:50%;display:flex;align-items:center;justify-content:center">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.4 4.5 6.4 4.5c2.3 0 3.9 1.3 5.6 3.4 1.7-2.1 3.3-3.4 5.6-3.4 4 0 6 4.1 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg>
+          </span>
+        </div>
+        <div class="name">${o.x.t}</div><div class="date">${o.x.d}</div>
+      </div>`).join('') : '<div style="grid-column:1/-1;color:#8e8e93;font-size:12px;text-align:center;padding:26px 0">还没有收藏的期刊<br>长按首页任意封面即可添加到收藏夹</div>';
+  }
+  function openCtx(i){
+    ctxIdx = i;
+    ctxTitle.textContent = COVERS[i].n;
+    const isFav = favSet.has(i);
+    ctxFav.innerHTML = (isFav ? '取消收藏' : '添加到收藏夹') + `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.4 4.5 6.4 4.5c2.3 0 3.9 1.3 5.6 3.4 1.7-2.1 3.3-3.4 5.6-3.4 4 0 6 4.1 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg>`;
+    ctx.style.display = 'flex';
+  }
+  function closeCtx(){ ctx.style.display = 'none'; }
+
+  // 长按封面（触屏按住 0.5 秒 / 桌面右键）弹出操作菜单
+  let pressTimer = null;
+  el.querySelectorAll('.issue').forEach(card=>{
+    const i = Number(card.dataset.idx);
+    card.addEventListener('pointerdown', ()=>{ clearTimeout(pressTimer); pressTimer = setTimeout(()=>openCtx(i), 500); });
+    ['pointerup','pointerleave','pointercancel','pointermove'].forEach(ev=>card.addEventListener(ev, ()=>clearTimeout(pressTimer)));
+    card.addEventListener('contextmenu', (e)=>{ e.preventDefault(); openCtx(i); });
+  });
+  ctxFav.addEventListener('click', ()=>{
+    if(ctxIdx < 0) return;
+    if(favSet.has(ctxIdx)) favSet.delete(ctxIdx); else favSet.add(ctxIdx);
+    refreshBadges(); refreshFavList(); closeCtx();
+  });
+  el.querySelector('#ctxCancel').addEventListener('click', closeCtx);
+  ctx.addEventListener('click', (e)=>{ if(e.target === ctx) closeCtx(); });
+  el.querySelector('#favBtn').addEventListener('click', ()=>{
+    refreshFavList();
+    sheet.style.display = sheet.style.display==='none' ? 'block' : 'none';
+  });
   el.querySelector('#favClose').addEventListener('click', ()=>{ sheet.style.display='none'; });
+  refreshBadges(); refreshFavList();
   return el;
 }
 

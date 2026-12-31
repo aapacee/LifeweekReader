@@ -29,6 +29,14 @@ struct FavoritesView: View {
                                 }
                             }
                             .buttonStyle(.plain)
+                            // 长按弹出菜单：从收藏夹移除
+                            .contextMenu {
+                                Button(role: .destructive) {
+                                    favorites.remove(issue.id)
+                                } label: {
+                                    Label("取消收藏", systemImage: "heart.slash")
+                                }
+                            }
                         }
                     }
                     .padding(.horizontal)

@@ -51,6 +51,17 @@ struct CoverGridView: View {
                                 )
                             }
                             .buttonStyle(.plain)
+                            // 长按弹出菜单：添加到收藏夹 / 取消收藏
+                            .contextMenu {
+                                Button {
+                                    favorites.toggle(issue)
+                                } label: {
+                                    Label(
+                                        favorites.isFavorite(issue.id) ? "取消收藏" : "添加到收藏夹",
+                                        systemImage: favorites.isFavorite(issue.id) ? "heart.slash" : "heart"
+                                    )
+                                }
+                            }
                             .onAppear {
                                 // 滑到底部附近（倒数第 4 项）时自动触发加载下一页
                                 if searchText.isEmpty && index >= displayedIssues.count - 4 {
