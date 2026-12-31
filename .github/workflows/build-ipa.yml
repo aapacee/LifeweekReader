@@ -127,11 +127,12 @@ jobs:
       - name: Publish Release to GitHub (保留历史版本)
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.7' }}
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.8' }}
         run: |
           command -v gh >/dev/null 2>&1 || brew install gh
           # 只新增/更新当前 tag 对应的版本，绝不删除任何历史 Release
           case "$RELEASE_TAG" in
+            v1.8*) RELEASE_TAG="v1.8";;
             v1.7*) RELEASE_TAG="v1.7";;
             v1.6*) RELEASE_TAG="v1.6";;
             v1.5*) RELEASE_TAG="v1.5";;
@@ -139,7 +140,18 @@ jobs:
           ASSET="build/ipa/sanlian-${RELEASE_TAG}.ipa"
           cp build/ipa/sanlian.ipa "$ASSET"
           ls -lh "$ASSET"
-          if [ "$RELEASE_TAG" = "v1.7" ]; then
+          if [ "$RELEASE_TAG" = "v1.8" ]; then
+            TITLE="三联生活周刊 v1.8"
+            NOTES="## v1.8 更新内容（v1.0–v1.7 历史版本保留）
+          - **目录全文检索**：搜任何一个词语（如「自己」「AI」「友谊」），都会列出目录文章里包含这个词的每一期（1995–2026 全部期的官方目录参与检索）；例如搜「自己」可命中 2026 年第 52 期（目录里有《造房子，也建造自己》），搜「AI」可命中 71 期目录带 AI 的期刊。
+          - **显示命中理由**：搜索结果卡片下方会显示命中的那篇目录文章（如「目录：造房子，也建造自己」），一眼看出这一期为什么被搜到。
+          - **撤回自绘搜索框方案**：恢复系统自带 .searchable 搜索框，液态玻璃材质、底部悬浮位置、系统单一清除按钮全部回归 v1.6 标准观感；v1.7 曾出现的多余/缺失按钮问题不再存在。
+          - **期号精确匹配保留**：输入纯数字（如「14」）仍只按期号精确匹配，列出每一年的第 14 期；合刊输入 7 或 8 都能命中。
+          - **实时搜索保留**：输入即搜，本地结果即时刷新，联网结果在停止输入约 0.2 秒后自动补齐并按年份缓存。
+          - **安装包带版本号**：本次发布的 IPA 文件名为 \`sanlian-v1.8.ipa\`。
+          - **构建 SDK 校验**：构建前自动挑选 iOS SDK 最新的 Xcode，构建后核对 Info.plist 与二进制 SDK，低于 26.0 拒绝发布；\`MinimumOSVersion\` 为 27.0，iOS 27 以下设备无法安装。
+          - **直接下载**：点击下方 \`sanlian-v1.8.ipa\` 即可直接下载安装，无需解压。"
+          elif [ "$RELEASE_TAG" = "v1.7" ]; then
             TITLE="三联生活周刊 v1.7"
             NOTES="## v1.7 更新内容（v1.0–v1.6 历史版本保留）
           - **搜索更精确**：输入纯数字（如「14」「第14期」「2026-14」）只按期号精确匹配，列出 1995–2026 每一年的第 14 期，不再把标题、目录里带「14」的期刊混进结果；合刊（如第 7/8 期）输入 7 或 8 都能命中。

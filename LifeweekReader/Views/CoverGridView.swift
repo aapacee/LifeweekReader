@@ -74,7 +74,11 @@ struct CoverGridView: View {
                             Button {
                                 selectedIssue = issue
                             } label: {
-                                CoverCardView(issue: issue)
+                                CoverCardView(
+                                    issue: issue,
+                                    tocMatch: searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                        ? nil : issue.firstTOCMatch(query: searchText)
+                                )
                             }
                             .buttonStyle(.plain)
                             .onAppear {
@@ -106,12 +110,8 @@ struct CoverGridView: View {
             }
             .navigationTitle("三联生活周刊")
             .scrollDismissesKeyboard(.immediately)
-            // 搜索框固定在底部（与 v1.6 系统 .searchable 位置一致），液态玻璃材质
-            .safeAreaInset(edge: .bottom) {
-                SearchField(text: $searchText)
-                    .padding(.top, 6)
-                    .padding(.bottom, 4)
-            }
+            // 恢复系统自带搜索框（与 v1.6 一致）：iOS 26 液态玻璃、底部位置、系统单一清除按钮
+            .searchable(text: $searchText, prompt: "搜索")
             .onChange(of: searchText) { _, newValue in
                 onlineSearchTask?.cancel()
                 // 输入变化时先清空上一轮联网结果，避免旧结果短暂残留
@@ -153,44 +153,6 @@ struct CoverGridView: View {
                 }
             }
         }
-    }
-}
-
-/// 自绘搜索框：绑定即时生效（输入即搜，无需按键盘搜索键），右侧只保留一个清除按钮
-private struct SearchField: View {
-    @Binding var text: String
-    @FocusState private var isFocused: Bool
-
-    var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(.secondary)
-
-            TextField("搜索", text: $text)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .submitLabel(.search)
-                .focused($isFocused)
-                .font(.system(size: 16))
-
-            if !text.isEmpty {
-                Button {
-                    text = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 16))
-                        .foregroundStyle(Color(.tertiaryLabel))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("清除搜索内容")
-            }
-        }
-        .padding(.horizontal, 12)
-        .frame(height: 38)
-        // iOS 26+ 液态玻璃：与系统 .searchable 观感一致
-        .glassEffect(.regular.interactive(), in: RoundedRectangle(cornerRadius: 13))
-        .padding(.horizontal)
     }
 }
 
@@ -263,6 +225,8 @@ private struct PaginationFooterView: View {
 
 private struct CoverCardView: View {
     let issue: MagazineIssue
+    /// 文本搜索命中该期时，命中的目录文章标题（期号/封面标题命中时为 nil）
+    var tocMatch: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -292,6 +256,14 @@ private struct CoverCardView: View {
                     .font(.subheadline.bold())
                     .lineLimit(2)
                     .foregroundStyle(.primary)
+
+                if let tocMatch {
+                    Text("目录：\(tocMatch)")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
 
                 Text(issue.publishDate)
                     .font(.caption2)

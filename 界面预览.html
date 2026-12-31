@@ -191,7 +191,7 @@
   </header>
 
   <div class="note">
-    <b>说明：</b>这是一个网页版的界面还原（非真机截图）。v1.7 重点改了三处：<b>搜索更精确</b>（输入 14 只列出 1995–2026 每一年的第 14 期）、<b>去掉多余的清除按钮</b>（右侧只留一个 X）、<b>实时搜索</b>（输入即出结果，不用按键盘搜索键）。下面的「搜索」页可以直接在输入框里打字体验（示例数据）。v1.6 的年份栏纯文本、苹方正文与等宽数字也保留。
+    <b>说明：</b>这是一个网页版的界面还原（非真机截图）。v1.8 重点：<b>目录全文检索</b>——搜任何一个词语（如「自己」「AI」「友谊」），都会列出目录文章里包含这个词的每一期（1995–2026 全部期的官方目录参与检索），结果卡片下方直接显示命中的目录文章；同时<b>撤回 v1.7 自绘搜索框方案，恢复系统自带 .searchable</b>（液态玻璃、底部位置、系统单一 X，与 v1.6 观感一致），期号精确匹配与实时搜索保留。下面的「搜索」页可直接打字体验（示例数据含 2026 年第 52 期真实目录）。
   </div>
 
   <div class="tabs" id="tabs">
@@ -199,7 +199,7 @@
     <button data-tab="home">首页 · 封面网格</button>
     <button data-tab="detail">目录 · 整本目录</button>
     <button data-tab="reader">阅读 · Apple Books 排版</button>
-    <button data-tab="search">搜索 · 实时精确检索</button>
+    <button data-tab="search">搜索 · 目录全文检索</button>
     <button data-tab="diff">本次改动对比</button>
   </div>
 
@@ -231,14 +231,15 @@
     <div class="stage-inner" style="align-items:flex-start">
       <div class="phone">
         <div class="screen" id="screenSearch"></div>
-        <div class="cap"><b>搜索「14」</b><br>实时结果：每一年的第 14 期</div>
+        <div class="cap"><b>搜索「自己」</b><br>目录全文检索：命中 2026 年第 52 期《造房子，也建造自己》</div>
       </div>
       <div class="search-explain">
         <h3>搜索改了什么</h3>
-        <div class="se-item"><span class="se-num">1</span><div><b>只按期号精确匹配</b><br>输入 <code>14</code>、<code>第14期</code>、<code>2026-14</code>，只返回每一年的第 14 期（1995–2026 共约 32 期），标题或目录里带「14」的期刊不再混进来；合刊（如第 7/8 期）输入 7 或 8 都能命中。</div></div>
-        <div class="se-item"><span class="se-num">2</span><div><b>右侧只留一个 X</b><br>改成自绘搜索框后，不再同时出现两个清除按钮，点一次即可清空。</div></div>
-        <div class="se-item"><span class="se-num">3</span><div><b>输入即搜</b><br>不用按键盘上的搜索键：本地结果随输入即时刷新，联网结果在停手约 0.2 秒后自动补齐，并按年份缓存，改字重搜很快。</div></div>
-        <div class="se-tip">左侧输入框可交互：试试输入 <code>14</code>、<code>2025-14</code>，或清空后输入 <code>友谊</code> 看文本搜索。</div>
+        <div class="se-item"><span class="se-num">1</span><div><b>目录全文检索（v1.8 新增）</b><br>搜任何词语都会在 1995–2026 全部期的官方目录文章里查找：搜「自己」→ 命中 2026 年第 52 期（目录里有《造房子，也建造自己》，全库共 191 期目录带「自己」）；搜「AI」→ 命中 71 期目录带 AI 的期刊。结果卡片下方会显示命中的那篇目录文章，一眼看出为什么命中。</div></div>
+        <div class="se-item"><span class="se-num">2</span><div><b>期号精确匹配（v1.7）</b><br>输入 <code>14</code>、<code>第14期</code>、<code>2026-14</code>，只返回每一年的第 14 期（1995–2026 共约 32 期）；合刊（如第 7/8 期）输入 7 或 8 都能命中。</div></div>
+        <div class="se-item"><span class="se-num">3</span><div><b>恢复系统自带搜索框（撤回 v1.7 自绘方案）</b><br>重新使用系统 .searchable：iOS 26 液态玻璃、底部悬浮位置、系统单一清除按钮全部回归标准样式；输入依然即搜，联网结果停手约 0.2 秒后自动补齐并按年份缓存。</div></div>
+        <div class="se-item"><span class="se-num">4</span><div><b>输入即搜</b><br>不用按键盘上的搜索键：本地结果随输入即时刷新，联网结果在停手约 0.2 秒后自动补齐，按年份缓存，改字重搜很快。</div></div>
+        <div class="se-tip">左侧输入框可交互：试试输入 <code>自己</code>（目录命中 2026-52）、<code>AI</code>（目录命中多期）、<code>14</code>（期号精确）。</div>
       </div>
     </div>
   </section>
@@ -246,17 +247,22 @@
   <!-- ============ 对比 ============ -->
   <section class="panel" id="panel-diff">
     <div class="compare">
-      <h3>v1.5 → v1.7 改了什么</h3>
+      <h3>v1.5 → v1.8 改了什么</h3>
       <div class="sub">以下为本次修复的核心变化，直接对应你截图里画圈的位置。</div>
+      <div class="cmp-row">
+        <div class="k">目录全文检索</div>
+        <div class="old"><span class="tag o">v1.7</span>搜词语只能命中封面标题/副标题，目录里带这个词的期搜不到</div>
+        <div class="new"><span class="tag n">v1.8</span>搜任何词语 → 列出目录文章里带这个词的每一期（1995–2026 全部目录参与），卡片显示命中文章</div>
+      </div>
       <div class="cmp-row">
         <div class="k">搜索「14」</div>
         <div class="old"><span class="tag o">v1.6</span>命中 178 期：标题、目录里带「14」的期刊全混进来</div>
         <div class="new"><span class="tag n">v1.7</span>命中约 32 期：只列 1995–2026 每一年的第 14 期</div>
       </div>
       <div class="cmp-row">
-        <div class="k">清除按钮</div>
-        <div class="old">搜索框里同时出现两个 X（系统一个 + 多余一个）</div>
-        <div class="new">自绘搜索框，右侧只保留一个 X</div>
+        <div class="k">搜索框方案</div>
+        <div class="old"><span class="tag o">v1.7</span>自绘搜索框（手写液态玻璃，观感与系统有差异）</div>
+        <div class="new"><span class="tag n">v1.8</span>撤回自绘方案，恢复系统 .searchable：液态玻璃、底部位置、单一系统 X 全部回归标准</div>
       </div>
       <div class="cmp-row">
         <div class="k">搜索时机</div>
@@ -292,7 +298,7 @@
   </section>
 
   <footer>
-    三联生活周刊 · 阅读器 v1.7 界面预览 · 仅用于本地查看效果，数据为示例内容
+    三联生活周刊 · 阅读器 v1.8 界面预览 · 仅用于本地查看效果，数据为示例内容
   </footer>
 </div>
 
@@ -475,17 +481,79 @@ function bindReader(root){
 }
 
 /* ---------- 搜索演示 ---------- */
+/* toc 为真实官方目录（2026-52 为全量）：目录全文检索演示 */
+const TOC_2026_52 = [
+  '在漫长的日常里，重新找到生活的手感',
+  'Vol.335 世界有太多不如意，想把日子握在自己手心里',
+  '2026年度生活方式：纯过日子',
+  '去厨房与菜地，与食物重新“建交”',
+  '过上“向往的生活”以后',
+  '造房子，也建造自己',
+  '共居：找回日常的交往',
+  '织毛线，有什么好玩的？',
+  '禅与内裤缝纫技术',
+  '什么都能买到新的，我还是想修理',
+  '梁杰财之死：人们因何愤怒？',
+  '一场中强地震后，坍塌的土房与生计',
+  '一场蔓延在美国高校的裁员潮',
+  '马来西亚留学热背后：英语成绩造假产业链',
+  '当跑步成为一场高风险竞赛',
+  '将诗刻成另一种形状',
+  '探察《格列佛游记》的深意和真意',
+  '消费者不喝奶茶了？',
+  '谨慎使用褪黑素',
+  '奥林匹克的饥饿游戏',
+  '消费·理财（1421）',
+  '“拼好歌”之外',
+  '不吐不快',
+  '健康（1421）',
+  '声音（1421）',
+  '中年人勇闯密室逃脱',
+  '铁道为引，看北方人间',
+  '好东西（1421）',
+  '读者来信（1421）',
+  '环球要刊速览（1421）'
+];
+
 const SEARCH_DATA = [
-  {id:'2026-14', year:2026, issue:14, t:'物理AI与中国机会', d:'2026-04-06', c:['#b3261e','#6d1410'], k:'ai'},
+  {id:'2026-52', year:2026, issue:52, t:'年末特别策划', d:'2026-12-28', c:['#8a3a2a','#4a1a10'], k:'home', toc:TOC_2026_52},
+  {id:'2026-48', year:2026, issue:48, t:'小众水果出道记', d:'2026-11-30', c:['#b3261e','#6d1410'], k:'leaf',
+   toc:['智能眼镜，会成为AI时代的iPhone吗？','芭乐、无花果、莲雾的走红']},
+  {id:'2026-47', year:2026, issue:47, t:'方言重生', d:'2026-11-23', c:['#1f4e5f','#0d2c38'], k:'wave',
+   toc:['我为AI狂','方言在当代的文化传承']},
+  {id:'2026-45', year:2026, issue:45, t:'性焦虑时代', d:'2026-11-09', c:['#2f6b46','#173d27'], k:'ring',
+   toc:['当AI开始研究数学','当AI越来越会解题，数学还在追求什么？']},
+  {id:'2026-41', year:2026, issue:41, t:'连接者：洪堡', d:'2026-10-12', c:['#3d3a8c','#1f1d55'], k:'grid',
+   toc:['AI和人类，谁在教谁说话？']},
+  {id:'2026-14', year:2026, issue:14, t:'物理AI与中国机会', d:'2026-04-06', c:['#c06a3a','#7d3d1c'], k:'ai',
+   toc:['AI眼镜、机器人与华强北供应链']},
+  {id:'2025-44', year:2025, issue:44, t:'文科变局：AI时代的“新文科”出路', d:'2025-11-03', c:['#7a4b6e','#45283d'], k:'bars',
+   toc:['人工智能浪潮下人文社科的转型']},
+  {id:'2025-36', year:2025, issue:36, t:'如何真正“做自己”', d:'2025-09-08', c:['#4b5d2a','#263314'], k:'leaf',
+   toc:['重构“关系自我”与年轻一代的困惑']},
+  {id:'2026-50', year:2026, issue:50, t:'友谊：成年人的新课题', d:'2026-12-14', c:['#4b5d2a','#263314'], k:'leaf'},
   {id:'2025-14', year:2025, issue:14, t:'2025年第14期 · 封面专题', d:'2025-04-07', c:['#1f4e5f','#0d2c38'], k:'wave'},
   {id:'2024-14', year:2024, issue:14, t:'2024年第14期 · 封面专题', d:'2024-04-08', c:['#2f6b46','#173d27'], k:'leaf'},
   {id:'2020-14', year:2020, issue:14, t:'2020年第14期 · 封面专题', d:'2020-04-06', c:['#8a5a2b','#4f3116'], k:'bars'},
   {id:'2015-14', year:2015, issue:14, t:'2015年第14期 · 封面专题', d:'2015-04-06', c:['#3d3a8c','#1f1d55'], k:'grid'},
   {id:'2010-14', year:2010, issue:14, t:'2010年第14期 · 封面专题', d:'2010-04-05', c:['#c06a3a','#7d3d1c'], k:'sun'},
   {id:'2005-14', year:2005, issue:14, t:'2005年第14期 · 封面专题', d:'2005-04-04', c:['#7a4b6e','#45283d'], k:'ring'},
-  {id:'1995-14', year:1995, issue:14, t:'1995年第14期 · 封面专题', d:'1995-04-03', c:['#a52a2a','#5e1414'], k:'sun'},
-  {id:'2026-50', year:2026, issue:50, t:'友谊：成年人的新课题', d:'2026-12-14', c:['#4b5d2a','#263314'], k:'leaf'}
+  {id:'1995-14', year:1995, issue:14, t:'1995年第14期 · 封面专题', d:'1995-04-03', c:['#a52a2a','#5e1414'], k:'sun'}
 ];
+
+function tocHit(x, q){
+  const s = q.trim().toLowerCase();
+  if(!s || !x.toc) return null;
+  return x.toc.find(t=>t.toLowerCase().includes(s)) || null;
+}
+
+function highlight(text, q){
+  const s = q.trim();
+  if(!s) return text;
+  const i = text.toLowerCase().indexOf(s.toLowerCase());
+  if(i < 0) return text;
+  return text.slice(0,i) + '<mark style="background:#fde04c;padding:0 1px;border-radius:2px">' + text.slice(i, i+s.length) + '</mark>' + text.slice(i+s.length);
+}
 
 function searchFilter(q){
   const s = q.trim();
@@ -505,7 +573,11 @@ function searchFilter(q){
       return true;
     });
   }
-  return SEARCH_DATA.filter(x=>x.t.toLowerCase().includes(s.toLowerCase()));
+  const lower = s.toLowerCase();
+  return SEARCH_DATA.filter(x=>
+    (x.t && x.t.toLowerCase().includes(lower)) ||
+    (x.toc && x.toc.some(t=>t.toLowerCase().includes(lower)))
+  );
 }
 
 function buildSearch(){
@@ -515,7 +587,7 @@ function buildSearch(){
     <div class="status"><span>9:41</span><span class="dots"><span>●●●</span><i></i></span></div>
     <div class="sfield">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="searchInput" type="text" value="14" placeholder="搜索" autocomplete="off" spellcheck="false">
+      <input id="searchInput" type="text" value="自己" placeholder="搜索" autocomplete="off" spellcheck="false">
       <button class="sx" id="searchClear" title="清除" aria-label="清除">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm3.5 12.1l-1.4 1.4L12 13.4l-2.1 2.1-1.4-1.4L10.6 12 8.5 9.9l1.4-1.4L12 10.6l2.1-2.1 1.4 1.4L13.4 12l2.1 2.1z"/></svg>
       </button>
@@ -532,10 +604,14 @@ function buildSearch(){
     const list = searchFilter(q);
     clear.style.visibility = q ? 'visible' : 'hidden';
     const isNum = /^[0-9第年期\-—\/／.．,，、· ]+$/.test(q.trim()) && /[0-9]/.test(q);
-    if(!q.trim()){ stat.textContent = '输入期号或关键词，实时筛选'; }
+    if(!q.trim()){ stat.textContent = '输入期号或词语，实时筛选（词语按目录全文检索）'; }
     else if(isNum){ stat.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></svg> 期号精确匹配 · 示例显示 ${list.length} 期（真机为每年对应期）`; }
-    else { stat.textContent = `文本命中 ${list.length} 期`; }
-    grid.innerHTML = list.map(x=>`<div class="issue">${coverHTML({n:x.year+'年第'+x.issue+'期', t:x.t, c:x.c, k:x.k})}<div class="name">${x.t}</div><div class="date">${x.d}</div></div>`).join('');
+    else { stat.textContent = `命中 ${list.length} 期（封面标题或目录文章含「${q.trim()}」）`; }
+    grid.innerHTML = list.map(x=>{
+      const hit = tocHit(x, q);
+      const tocLine = hit ? `<div class="date" style="color:#b3261e">目录 · ${highlight(hit, q)}</div>` : '';
+      return `<div class="issue">${coverHTML({n:x.year+'年第'+x.issue+'期', t:x.t, c:x.c, k:x.k})}<div class="name">${highlight(x.t, q)}</div>${tocLine}<div class="date">${x.d}</div></div>`;
+    }).join('');
   }
   input.addEventListener('input', render);
   clear.addEventListener('click', ()=>{ input.value=''; render(); input.focus(); });

@@ -66,9 +66,23 @@ struct MagazineIssue: Identifiable, Codable, Hashable, Sendable {
         return hasDigit
     }
 
+    /// 目录全文检索命中：返回首个匹配的文章标题（用于搜索结果卡片展示命中理由）
+    /// 文本检索（如「自己」「AI」）会在全部目录文章的标题、作者与栏目里查找，
+    /// 例如搜「自己」可命中 2026 年第 52 期目录中的《造房子，也建造自己》
+    func firstTOCMatch(query: String) -> String? {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return nil }
+        for article in articles {
+            if article.title.localizedCaseInsensitiveContains(q) { return article.title }
+            if let author = article.author, author.localizedCaseInsensitiveContains(q) { return author }
+            if article.section.localizedCaseInsensitiveContains(q) { return article.section }
+        }
+        return nil
+    }
+
     /// 搜索匹配：
     /// - 纯数字/期号检索（如「14」）只按期号精确匹配，返回每一年的第 14 期，不再误命中标题、目录里的数字
-    /// - 文本检索（如「友谊」）仍按期号、封面标题、副标题与目录文章匹配
+    /// - 文本检索（如「自己」「AI」）按期号、封面标题、副标题与目录全文匹配（目录覆盖 1995–2026 全部期）
     func matches(query: String) -> Bool {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return true }
@@ -88,13 +102,6 @@ struct MagazineIssue: Identifiable, Codable, Hashable, Sendable {
         if issueNumber.localizedCaseInsensitiveContains(q) { return true }
         if title.localizedCaseInsensitiveContains(q) { return true }
         if let subtitle, subtitle.localizedCaseInsensitiveContains(q) { return true }
-        if articles.contains(where: { article in
-            article.title.localizedCaseInsensitiveContains(q) ||
-            (article.author?.localizedCaseInsensitiveContains(q) ?? false) ||
-            article.section.localizedCaseInsensitiveContains(q)
-        }) {
-            return true
-        }
-        return false
+        return firstTOCMatch(query: q) != nil
     }
 }
