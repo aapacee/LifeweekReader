@@ -65,25 +65,22 @@ struct IssueDetailView: View {
             ForEach(groupedSections, id: \.section) { group in
                 Section(group.section) {
                     ForEach(group.items) { article in
+                        let isFav = favorites.isArticleFavorited(issue: issue, article: article)
                         NavigationLink {
                             ArticleReaderView(issue: issue, article: article)
                         } label: {
-                            ArticleRowView(article: article)
+                            ArticleRowView(article: article, isFavorited: isFav)
                         }
-                        // 已收藏的文章：整行加浅红底色，和普通行一眼区分
-                        .listRowBackground(
-                            favorites.isArticleFavorited(issue: issue, article: article)
-                                ? AnyView(Color.red.opacity(0.16))
-                                : nil
-                        )
+                        // 已收藏的文章：整行红底（与右上角红心同色），和普通行一眼区分
+                        .listRowBackground(isFav ? AnyView(Color.red) : nil)
                         // 长按目录里的文章：弹出收藏菜单（收藏后收藏页该期卡片显示「目录：<本文>」）
                         .contextMenu {
                             Button {
                                 favorites.toggleArticle(issue: issue, article: article)
                             } label: {
                                 Label(
-                                    favorites.isArticleFavorited(issue: issue, article: article) ? "取消收藏" : "收藏",
-                                    systemImage: favorites.isArticleFavorited(issue: issue, article: article) ? "heart.slash" : "heart"
+                                    isFav ? "取消收藏" : "收藏",
+                                    systemImage: isFav ? "heart.slash" : "heart"
                                 )
                             }
                         }
@@ -98,30 +95,33 @@ struct IssueDetailView: View {
 
 private struct ArticleRowView: View {
     let article: ArticleItem
+    /// 已收藏的文章：红底白字（与红心同色），保证对比度
+    var isFavorited: Bool = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
                 Text(article.title)
                     .font(.body.weight(.medium))
+                    .foregroundStyle(isFavorited ? Color.white : Color.primary)
                 Spacer()
                 if let page = article.pageNumber {
                     Text(verbatim: "P.\(page)")
                         .font(.caption.monospacedDigit())
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(isFavorited ? Color.white.opacity(0.85) : Color.secondary)
                 }
             }
 
             if let author = article.author, !author.isEmpty {
                 Text("作者：\(author)")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(isFavorited ? Color.white.opacity(0.9) : Color.secondary)
             }
 
             if let summary = article.summary, !summary.isEmpty {
                 Text(summary)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(isFavorited ? Color.white.opacity(0.9) : Color.secondary)
                     .lineLimit(3)
             }
         }

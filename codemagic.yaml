@@ -41,25 +41,25 @@ workflows:
           cd build/ipa
           rm -f sanlian.ipa
           zip -r -q sanlian.ipa Payload
-          cp sanlian.ipa sanlian-v2.3.ipa
-          ls -lh sanlian.ipa sanlian-v2.3.ipa
-      - name: 可选：若已配置 GITHUB_TOKEN 则自动上传到 v2.3 Release
+          cp sanlian.ipa sanlian-v2.4.ipa
+          ls -lh sanlian.ipa sanlian-v2.4.ipa
+      - name: 可选：若已配置 GITHUB_TOKEN 则自动上传到 v2.4 Release
         script: |
           if [ -z "$GITHUB_TOKEN" ]; then
             echo "未配置 GITHUB_TOKEN，跳过上传；请从构建产物下载 sanlian.ipa"
             exit 0
           fi
           export GH_TOKEN="$GITHUB_TOKEN"
-          gh release upload v2.3 build/ipa/sanlian-v2.3.ipa --clobber \
+          gh release upload v2.4 build/ipa/sanlian-v2.4.ipa --clobber \
             --repo aapacee/LifeweekReader || \
-            gh release create v2.3 build/ipa/sanlian-v2.3.ipa \
+            gh release create v2.4 build/ipa/sanlian-v2.4.ipa \
               --repo aapacee/LifeweekReader \
-              --title "三联生活周刊 v2.3" \
-              --notes "## v2.3 更新内容（v1.0–v2.2 历史版本保留）
+              --title "三联生活周刊 v2.4" \
+              --notes "## v2.4 更新内容（v1.0–v2.3 历史版本保留）
           - **修正构建工具链与 SDK**：上一版误用了旧版 Xcode（iOS 18.5 SDK），现改为最新版 Xcode（iOS 26.6 SDK）构建，最低系统版本 27.0。
           - **试读正文改用苹方**：正文、导语与标题统一使用苹果「苹方」字体。
           - **数字显示更统一**：正文数字采用等宽齐线数字（lining + tabular），不再一大一小。
-          - **安装包带版本号**：附件名为 sanlian-v2.3.ipa。"
+          - **安装包带版本号**：附件名为 sanlian-v2.4.ipa。"
     artifacts:
-      - build/ipa/sanlian-v2.3.ipa
+      - build/ipa/sanlian-v2.4.ipa
       - /tmp/xcodebuild_logs/*.log

@@ -27,7 +27,7 @@ targets:
       base:
         INFOPLIST_FILE: LifeweekReader/Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: com.enterprise.lifeweek.reader
-        MARKETING_VERSION: "2.3.0"
-        CURRENT_PROJECT_VERSION: "18"
+        MARKETING_VERSION: "2.4.0"
+        CURRENT_PROJECT_VERSION: "19"
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

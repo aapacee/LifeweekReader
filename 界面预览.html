@@ -323,7 +323,7 @@
   </section>
 
   <footer>
-    三联生活周刊 · 阅读器 v2.3 界面预览 · 仅用于本地查看效果，数据为示例内容
+    三联生活周刊 · 阅读器 v2.4 界面预览 · 仅用于本地查看效果，数据为示例内容
   </footer>
 </div>
 
@@ -531,6 +531,15 @@ function buildDetail(){
     heart.setAttribute('stroke', fav ? '#fff' : '#e64545');
   });
 
+  // 收藏行：整行红底（与红心同色）+ 白字，保证对比度
+  function applyRowFav(row, on){
+    row.dataset.fav = on ? '1' : '0';
+    row.style.background = on ? '#e64545' : '';
+    const t = row.querySelector('.t'); if(t) t.style.color = on ? '#fff' : '';
+    const pg = row.querySelector('.p'); if(pg) pg.style.color = on ? 'rgba(255,255,255,.85)' : '';
+    const ch = row.querySelector('svg'); if(ch) ch.style.stroke = on ? '#fff' : '';
+  }
+
   // 长按目录文章（触屏 0.5 秒 / 桌面右键）：弹出「收藏 / 取消收藏」菜单
   let dctx = null, dctxTitle = null, dctxFav = null, dctxRow = null;
   function ensureDCtx(){
@@ -549,19 +558,7 @@ function buildDetail(){
     dctxFav.addEventListener('click', ()=>{
       if(!dctxRow) return;
       const on = dctxRow.dataset.fav === '1';
-      dctxRow.dataset.fav = on ? '0' : '1';
-      let h = dctxRow.querySelector('.rowHeart');
-      if(on){ if(h) h.remove(); dctxRow.style.background = ''; }
-      else {
-        if(!h){
-          h = document.createElement('span');
-          h.className = 'rowHeart';
-          h.style.cssText = 'display:flex;align-items:center';
-          h.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="#e64545"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.4 4.5 6.4 4.5c2.3 0 3.9 1.3 5.6 3.4 1.7-2.1 3.3-3.4 5.6-3.4 4 0 6 4.1 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg>';
-          dctxRow.insertBefore(h, dctxRow.firstChild);
-        }
-        dctxRow.style.background = 'rgba(230,69,69,.16)';
-      }
+      applyRowFav(dctxRow, !on);
       dctx.style.display = 'none';
     });
     (el.parentNode || el).appendChild(dctx);
@@ -581,18 +578,10 @@ function buildDetail(){
     ['pointerup','pointerleave','pointercancel','pointermove'].forEach(ev=>row.addEventListener(ev, ()=>clearTimeout(dPressTimer)));
     row.addEventListener('contextmenu', (e)=>{ e.preventDefault(); openDCtx(row); });
   });
-  // 演示：预置一篇已收藏文章（浅红底色 + 红心）
+  // 演示：预置一篇已收藏文章（红底白字，与右上角红心同色）
   el.querySelectorAll('.row').forEach(row=>{
     const t = row.querySelector('.t').textContent;
-    if(t.includes('物理AI：当机器开始理解世界')){
-      row.dataset.fav = '1';
-      row.style.background = 'rgba(230,69,69,.16)';
-      const h = document.createElement('span');
-      h.className = 'rowHeart';
-      h.style.cssText = 'display:flex;align-items:center';
-      h.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="#e64545"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.4 4.5 6.4 4.5c2.3 0 3.9 1.3 5.6 3.4 1.7-2.1 3.3-3.4 5.6-3.4 4 0 6 4.1 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg>';
-      row.insertBefore(h, row.firstChild);
-    }
+    if(t.includes('物理AI：当机器开始理解世界')) applyRowFav(row, true);
   });
   return el;
 }

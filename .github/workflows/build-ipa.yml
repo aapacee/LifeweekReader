@@ -58,11 +58,12 @@ jobs:
       - name: Publish Release to GitHub (保留历史版本)
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v2.3' }}
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v2.4' }}
         run: |
           command -v gh >/dev/null 2>&1 || brew install gh
           # 只新增/更新当前 tag 对应的版本，绝不删除任何历史 Release
           case "$RELEASE_TAG" in
+            v2.4*) RELEASE_TAG="v2.4";;
             v2.3*) RELEASE_TAG="v2.3";;
             v2.2*) RELEASE_TAG="v2.2";;
             v2.1*) RELEASE_TAG="v2.1";;
@@ -77,7 +78,15 @@ jobs:
           ASSET="build/ipa/sanlian-${RELEASE_TAG}.ipa"
           cp build/ipa/sanlian.ipa "$ASSET"
           ls -lh "$ASSET"
-          if [ "$RELEASE_TAG" = "v2.3" ]; then
+          if [ "$RELEASE_TAG" = "v2.4" ]; then
+            TITLE="三联生活周刊 v2.4"
+            NOTES="## v2.4 更新内容（v1.0–v2.3 历史版本保留）
+          - **目录里已收藏的文章改为亮红底色**：与右上角红心同色（实心红底 + 白色文字），对比度拉满，一眼就能认出收藏过的文章；之前的暗红半透明底色太不显眼。
+          - **收藏与取消**：目录长按文章「收藏 / 取消收藏」，红底随收藏状态即时出现或消失；同一期可收藏多篇。
+          - **收藏页**：卡片逐行显示「目录：<文章>」；封面长按「添加到收藏夹」、详情页红心、收藏页红心 / 长按取消全部保留，离线可用。
+          - **安装包带版本号**：本次发布的 IPA 文件名为 \`sanlian-v2.4.ipa\`。
+          - **直接下载**：点击下方 \`sanlian-v2.4.ipa\` 即可直接下载安装，无需解压。"
+          elif [ "$RELEASE_TAG" = "v2.3" ]; then
             TITLE="三联生活周刊 v2.3"
             NOTES="## v2.3 更新内容（v1.0–v2.2 历史版本保留）
           - **目录里已收藏的文章加浅红底色**：在期刊目录里，收藏过的文章整行显示浅红底色（深色模式下为暗红），一眼就能和普通文章区分开，不再需要逐篇长按确认。
