@@ -25,7 +25,7 @@ struct FavoritesView: View {
                             Button {
                                 selectedIssue = fav.issue
                             } label: {
-                                CoverCardView(issue: fav.issue, articleTitle: fav.articleTitle) {
+                                CoverCardView(issue: fav.issue, articleTitles: fav.articleTitles) {
                                     favorites.remove(fav.id)
                                 }
                             }
@@ -70,7 +70,7 @@ struct FavoritesView: View {
 /// 收藏页封面卡片：与搜索结果的 CoverCardView 同款样式，右上角常驻红心可取消收藏
 private struct CoverCardView: View {
     let issue: MagazineIssue
-    let articleTitle: String?
+    let articleTitles: [String]
     let onUnfavorite: () -> Void
 
     var body: some View {
@@ -103,8 +103,9 @@ private struct CoverCardView: View {
                     .lineLimit(2)
                     .foregroundStyle(.primary)
 
-                if let articleTitle {
-                    Text("目录：\(articleTitle)")
+                // 收藏的每一篇文章各占一行（同一期可收藏多篇）
+                ForEach(articleTitles, id: \.self) { title in
+                    Text("目录：\(title)")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)

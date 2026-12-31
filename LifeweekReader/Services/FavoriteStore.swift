@@ -1,14 +1,45 @@
 import Foundation
 import Observation
 
-/// 收藏的期刊条目：在期刊快照之外，记录通过目录长按收藏的那篇文章标题（没有则为 nil）
+/// 收藏的期刊条目：在期刊快照之外，记录通过目录长按收藏的文章标题列表（可多篇）
 struct FavoriteIssue: Codable, Hashable, Identifiable, Sendable {
     let issue: MagazineIssue
-    /// 通过目录长按收藏文章时记录该文章标题，收藏页卡片会显示「目录：<标题>」
-    var articleTitle: String?
+    /// 通过目录长按收藏的文章标题（可多篇，收藏页卡片逐行显示「目录：<标题>」）
+    var articleTitles: [String]
     let savedAt: Date
 
     var id: String { issue.id }
+
+    init(issue: MagazineIssue, articleTitles: [String], savedAt: Date) {
+        self.issue = issue
+        self.articleTitles = articleTitles
+        self.savedAt = savedAt
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case issue, articleTitles, articleTitle, savedAt
+    }
+
+    /// 兼容旧版数据：v2.0/v2.1 存的是单个 articleTitle 字段，自动转成数组
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        issue = try c.decode(MagazineIssue.self, forKey: .issue)
+        savedAt = try c.decode(Date.self, forKey: .savedAt)
+        if let titles = try c.decodeIfPresent([String].self, forKey: .articleTitles) {
+            articleTitles = titles
+        } else if let single = try c.decodeIfPresent(String.self, forKey: .articleTitle) {
+            articleTitles = [single]
+        } else {
+            articleTitles = []
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(issue, forKey: .issue)
+        try c.encode(articleTitles, forKey: .articleTitles)
+        try c.encode(savedAt, forKey: .savedAt)
+    }
 }
 
 /// 收藏期刊存储：全量快照持久化到 UserDefaults，
@@ -33,7 +64,7 @@ final class FavoriteStore: @unchecked Sendable {
         } else if let legacy = defaults.data(forKey: legacyKey),
                   let old = try? JSONDecoder().decode([MagazineIssue].self, from: legacy) {
             // 旧版收藏（只存了期刊）自动迁移，保留用户已有收藏
-            favorites = Self.sorted(old.map { FavoriteIssue(issue: $0, articleTitle: nil, savedAt: Date()) })
+            favorites = Self.sorted(old.map { FavoriteIssue(issue: $0, articleTitles: [], savedAt: Date()) })
             save()
         }
     }
@@ -42,12 +73,8 @@ final class FavoriteStore: @unchecked Sendable {
         favorites.contains(where: { $0.id == issueID })
     }
 
-    func favoriteArticleTitle(for issueID: String) -> String? {
-        favorites.first(where: { $0.id == issueID })?.articleTitle
-    }
-
     func isArticleFavorited(issue: MagazineIssue, article: ArticleItem) -> Bool {
-        favorites.contains(where: { $0.id == issue.id && $0.articleTitle == article.title })
+        favorites.contains(where: { $0.id == issue.id && $0.articleTitles.contains(article.title) })
     }
 
     /// 收藏 / 取消收藏整期（封面长按、详情页红心）
@@ -55,23 +82,32 @@ final class FavoriteStore: @unchecked Sendable {
         if isFavorite(issue.id) {
             favorites.removeAll(where: { $0.id == issue.id })
         } else {
-            favorites.append(FavoriteIssue(issue: issue, articleTitle: nil, savedAt: Date()))
+            favorites.append(FavoriteIssue(issue: issue, articleTitles: [], savedAt: Date()))
             favorites = Self.sorted(favorites)
         }
         save()
     }
 
-    /// 目录长按收藏文章：未收藏则收藏该期并记录文章；已收藏同一篇则取消；已收藏该期其他文章则替换为这一篇
+    /// 目录长按收藏文章：可收藏同一期的多篇文章。
+    /// - 该期未收藏 → 收藏该期并记下这篇
+    /// - 该期已收藏 → 追加这篇（同篇再次长按则取消这篇；取消后该期没有收藏文章了则整期移出收藏夹）
     func toggleArticle(issue: MagazineIssue, article: ArticleItem) {
         if let idx = favorites.firstIndex(where: { $0.id == issue.id }) {
-            if favorites[idx].articleTitle == article.title {
-                favorites.remove(at: idx)
+            var titles = favorites[idx].articleTitles
+            if let existing = titles.firstIndex(of: article.title) {
+                titles.remove(at: existing)
+                if titles.isEmpty {
+                    favorites.remove(at: idx)
+                } else {
+                    favorites[idx] = FavoriteIssue(issue: issue, articleTitles: titles, savedAt: Date())
+                }
             } else {
-                favorites[idx] = FavoriteIssue(issue: issue, articleTitle: article.title, savedAt: Date())
-                favorites = Self.sorted(favorites)
+                titles.append(article.title)
+                favorites[idx] = FavoriteIssue(issue: issue, articleTitles: titles, savedAt: Date())
             }
+            favorites = Self.sorted(favorites)
         } else {
-            favorites.append(FavoriteIssue(issue: issue, articleTitle: article.title, savedAt: Date()))
+            favorites.append(FavoriteIssue(issue: issue, articleTitles: [article.title], savedAt: Date()))
             favorites = Self.sorted(favorites)
         }
         save()

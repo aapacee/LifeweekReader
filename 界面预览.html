@@ -191,7 +191,7 @@
   </header>
 
   <div class="note">
-    <b>说明：</b>这是一个网页版的界面还原（非真机截图）。v2.1 调整：<b>收藏夹只保留期刊卡片</b>（样式与搜索结果一致：封面、期号、标题、「目录：文章」、日期）；<b>目录里长按文章</b>弹出「收藏」，收藏后该期卡片显示「目录：&lt;这篇文章&gt;」；去掉 v2.0 的「文章」标签页和阅读页书签。首页右上角红心打开收藏夹可看效果，目录页长按任意文章（电脑上可右键）可体验收藏。
+    <b>说明：</b>这是一个网页版的界面还原（非真机截图）。v2.1 调整：<b>收藏夹只保留期刊卡片</b>（样式与搜索结果一致：封面、期号、标题、「目录：文章」、日期）；<b>目录里长按文章</b>弹出「收藏」，同一期可收藏多篇，收藏卡片逐行显示「目录：&lt;每篇文章&gt;」；去掉 v2.0 的「文章」标签页和阅读页书签。首页右上角红心打开收藏夹可看效果，目录页长按任意文章（电脑上可右键）可体验收藏。
   </div>
 
   <div class="tabs" id="tabs">
@@ -447,7 +447,7 @@ function buildHome(interactive){
     });
   }
   // 演示：通过目录长按收藏的文章（收藏卡片显示「目录：<文章>」）
-  const FAV_ARTICLES = {0: 'AI眼镜、机器人与华强北供应链'};
+  const FAV_ARTICLES = {0: ['AI眼镜、机器人与华强北供应链', '当AI开始理解世界']};
   function refreshFavList(){
     favList.style.display = 'grid';
     const arr = COVERS.map((x,i)=>({x,i})).filter(o=>favSet.has(o.i));
@@ -459,7 +459,7 @@ function buildHome(interactive){
           </span>
         </div>
         <div class="name">${o.x.t}</div>
-        ${FAV_ARTICLES[o.i] ? `<div style="font-size:10px;color:#d98a8a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">目录：${FAV_ARTICLES[o.i]}</div>` : ''}
+        ${(FAV_ARTICLES[o.i]||[]).map(t=>`<div style="font-size:10px;color:#d98a8a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">目录：${t}</div>`).join('')}
         <div class="date">${o.x.d}</div>
       </div>`).join('') : '<div style="grid-column:1/-1;color:#8e8e93;font-size:12px;text-align:center;padding:26px 0">还没有收藏的期刊<br>长按首页任意封面即可添加到收藏夹</div>';
   }
