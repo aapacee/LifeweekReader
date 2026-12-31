@@ -2,8 +2,10 @@ import SwiftUI
 
 struct CoverGridView: View {
     @Bindable var service: LifeweekService
+    @State private var favorites = FavoriteStore.shared
     @State private var searchText = ""
     @State private var selectedIssue: MagazineIssue?
+    @State private var showFavorites = false
     @State private var onlineResults: [MagazineIssue] = []
     @State private var isOnlineSearching = false
     @State private var onlineSearchTask: Task<Void, Never>?
@@ -31,38 +33,6 @@ struct CoverGridView: View {
                     Task {
                         await service.jumpToYear(year)
                     }
-                }
-
-                if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                    && (isOnlineSearching || !onlineResults.isEmpty) {
-                    HStack(spacing: 8) {
-                        if isOnlineSearching {
-                            ProgressView()
-                                .controlSize(.small)
-                            Text("正在联网检索三联生活网官方期刊（1995–2026）…")
-                        } else {
-                            Image(systemName: "globe")
-                            Text(verbatim: "联网命中 \(onlineResults.count) 期官方期刊（含往年）")
-                        }
-                        Spacer()
-                    }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal)
-                    .padding(.top, 4)
-                }
-
-                if let errorMessage = service.errorMessage {
-                    HStack(spacing: 8) {
-                        Image(systemName: "info.circle")
-                            .foregroundStyle(.secondary)
-                        Text(errorMessage)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                    }
-                    .padding(.horizontal)
-                    .padding(.top, 4)
                 }
 
                 if displayedIssues.isEmpty && !service.isLoading {
@@ -112,6 +82,18 @@ struct CoverGridView: View {
             .scrollDismissesKeyboard(.immediately)
             // 恢复系统自带搜索框（与 v1.6 一致）：iOS 26 液态玻璃、底部位置、系统单一清除按钮
             .searchable(text: $searchText, prompt: "搜索")
+            // 主界面右上角：已收藏期刊入口（红心样式）
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showFavorites = true
+                    } label: {
+                        Image(systemName: favorites.favorites.isEmpty ? "heart" : "heart.fill")
+                            .foregroundStyle(favorites.favorites.isEmpty ? Color.primary : Color.red)
+                    }
+                    .accessibilityLabel("已收藏的期刊")
+                }
+            }
             .onChange(of: searchText) { _, newValue in
                 onlineSearchTask?.cancel()
                 // 输入变化时先清空上一轮联网结果，避免旧结果短暂残留
@@ -139,13 +121,25 @@ struct CoverGridView: View {
                 NavigationStack {
                     IssueDetailView(issue: issue)
                         .toolbar {
+                            // 右上角「关闭」改为收藏按钮（红心）；整页仍可下滑关闭
                             ToolbarItem(placement: .topBarTrailing) {
-                                Button("关闭") {
-                                    selectedIssue = nil
+                                Button {
+                                    favorites.toggle(issue)
+                                } label: {
+                                    Image(systemName: favorites.isFavorite(issue.id) ? "heart.fill" : "heart")
+                                        .foregroundStyle(favorites.isFavorite(issue.id) ? Color.red : Color.primary)
                                 }
+                                .accessibilityLabel(favorites.isFavorite(issue.id) ? "取消收藏" : "收藏本期")
                             }
                         }
                 }
+                .presentationDragIndicator(.visible)
+            }
+            .sheet(isPresented: $showFavorites) {
+                NavigationStack {
+                    FavoritesView()
+                }
+                .presentationDragIndicator(.visible)
             }
             .task {
                 if service.lastUpdated == nil {

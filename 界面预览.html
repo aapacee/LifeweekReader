@@ -57,8 +57,8 @@
   .cap b{color:var(--ink);font-weight:600}
 
   /* home screen */
-  .home-top{padding:4px 20px 0}
-  .search{height:36px;border-radius:11px;background:#ece5d8;display:flex;align-items:center;gap:8px;
+  .home-top{padding:4px 20px 0;display:flex;gap:10px;align-items:center}
+  .search{height:36px;flex:1;border-radius:11px;background:#ece5d8;display:flex;align-items:center;gap:8px;
     padding:0 12px;color:#8d8374;font-size:14px}
   .search svg{opacity:.6}
   .years{display:flex;gap:7px;overflow-x:auto;padding:12px 20px 10px;scrollbar-width:none}
@@ -191,7 +191,7 @@
   </header>
 
   <div class="note">
-    <b>说明：</b>这是一个网页版的界面还原（非真机截图）。v1.8 重点：<b>目录全文检索</b>——搜任何一个词语（如「自己」「AI」「友谊」），都会列出目录文章里包含这个词的每一期（1995–2026 全部期的官方目录参与检索），结果卡片下方直接显示命中的目录文章；同时<b>撤回 v1.7 自绘搜索框方案，恢复系统自带 .searchable</b>（液态玻璃、底部位置、系统单一 X，与 v1.6 观感一致），期号精确匹配与实时搜索保留。下面的「搜索」页可直接打字体验（示例数据含 2026 年第 52 期真实目录）。
+    <b>说明：</b>这是一个网页版的界面还原（非真机截图）。v1.9 重点：<b>收藏功能</b>——期刊目录页右上角的「关闭」改为红心收藏按钮（点一下收藏、再点取消），主界面右上角新增「已收藏的期刊」入口（红心样式），收藏后即使离线也能从收藏页打开该期；同时<b>去掉了首页那两行无效信息</b>（联网命中提示 / 本地数据提示），界面更简洁。v1.8 的目录全文检索与期号精确匹配全部保留。下面的「首页」和「目录」演示可直接点击体验收藏。
   </div>
 
   <div class="tabs" id="tabs">
@@ -247,8 +247,18 @@
   <!-- ============ 对比 ============ -->
   <section class="panel" id="panel-diff">
     <div class="compare">
-      <h3>v1.5 → v1.8 改了什么</h3>
+      <h3>v1.5 → v1.9 改了什么</h3>
       <div class="sub">以下为本次修复的核心变化，直接对应你截图里画圈的位置。</div>
+      <div class="cmp-row">
+        <div class="k">收藏期刊</div>
+        <div class="old"><span class="tag o">v1.8</span>期刊目录页右上角是「关闭」按钮，没有收藏功能</div>
+        <div class="new"><span class="tag n">v1.9</span>「关闭」改为红心收藏按钮；主界面右上角新增红心入口，点开「已收藏的期刊」网格，收藏的期离线也能打开</div>
+      </div>
+      <div class="cmp-row">
+        <div class="k">界面简洁</div>
+        <div class="old"><span class="tag o">v1.8</span>首页显示「联网命中 N 期官方期刊」「当前展示本地往期数据（共104期）」等提示行</div>
+        <div class="new"><span class="tag n">v1.9</span>这些无效信息全部去掉，首页只保留年份栏与封面网格</div>
+      </div>
       <div class="cmp-row">
         <div class="k">目录全文检索</div>
         <div class="old"><span class="tag o">v1.7</span>搜词语只能命中封面标题/副标题，目录里带这个词的期搜不到</div>
@@ -298,7 +308,7 @@
   </section>
 
   <footer>
-    三联生活周刊 · 阅读器 v1.8 界面预览 · 仅用于本地查看效果，数据为示例内容
+    三联生活周刊 · 阅读器 v1.9 界面预览 · 仅用于本地查看效果，数据为示例内容
   </footer>
 </div>
 
@@ -376,10 +386,34 @@ function buildHome(interactive){
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <span>搜索</span>
       </div>
+      <button id="favBtn" title="已收藏的期刊" style="flex:0 0 auto;cursor:pointer;border:none;background:#3a3a3c;color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="#e64545"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.4 4.5 6.4 4.5c2.3 0 3.9 1.3 5.6 3.4 1.7-2.1 3.3-3.4 5.6-3.4 4 0 6 4.1 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg>
+      </button>
     </div>
     <div class="years">${yrChips}</div>
     <div class="grid">${cards}</div>
+    <div id="favSheet" style="display:none;position:absolute;left:0;right:0;bottom:0;top:18%;background:#1c1c1e;border-radius:14px 14px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.55);z-index:20;overflow:hidden">
+      <div style="width:36px;height:4px;background:#555;border-radius:2px;margin:8px auto 6px"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 14px 8px">
+        <b style="font-size:14px">已收藏的期刊</b>
+        <button id="favClose" style="border:none;background:#3a3a3c;color:#fff;border-radius:16px;padding:4px 12px;font-size:12px;cursor:pointer">完成</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 14px;overflow:auto;max-height:75%">
+        ${[COVERS[0], COVERS[COVERS.length-1]].map(x=>`
+          <div>
+            <div style="position:relative">${coverHTML(x)}
+              <span style="position:absolute;top:6px;right:6px;width:24px;height:24px;background:#e64545;border-radius:50%;display:flex;align-items:center;justify-content:center">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.4 4.5 6.4 4.5c2.3 0 3.9 1.3 5.6 3.4 1.7-2.1 3.3-3.4 5.6-3.4 4 0 6 4.1 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg>
+              </span>
+            </div>
+            <div class="name">${x.t}</div><div class="date">${x.d}</div>
+          </div>`).join('')}
+      </div>
+    </div>
   `;
+  const sheet = el.querySelector('#favSheet');
+  el.querySelector('#favBtn').addEventListener('click', ()=>{ sheet.style.display = sheet.style.display==='none' ? 'block' : 'none'; });
+  el.querySelector('#favClose').addEventListener('click', ()=>{ sheet.style.display='none'; });
   return el;
 }
 
@@ -397,17 +431,26 @@ function buildDetail(){
   `).join('');
   el.innerHTML = `
     <div class="status"><span>9:41</span><span class="dots"><span>●●●</span><i></i></span></div>
-    <div class="detail-head">
+    <div class="detail-head" style="align-items:flex-start">
       <div style="width:92px;flex:0 0 92px">${coverHTML(COVERS[0])}</div>
       <div class="detail-info">
         <h2>2026年第14期</h2>
         <p>总第 1128 期 · 2026 年 4 月 6 日出版<br>《三联生活周刊》数字刊</p>
         <span class="pill">官方目录 · 全量文章</span>
       </div>
+      <button id="favToggle" title="收藏本期" style="flex:0 0 auto;cursor:pointer;border:none;background:#3a3a3c;color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-left:auto">
+        <svg id="favHeart" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.4 4.5 6.4 4.5c2.3 0 3.9 1.3 5.6 3.4 1.7-2.1 3.3-3.4 5.6-3.4 4 0 6 4.1 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg>
+      </button>
     </div>
     <div class="rule"></div>
     <div class="toc">${rows}</div>
   `;
+  const heart = el.querySelector('#favHeart');
+  el.querySelector('#favToggle').addEventListener('click', ()=>{
+    const fav = heart.getAttribute('fill') !== 'none';
+    heart.setAttribute('fill', fav ? 'none' : '#e64545');
+    heart.setAttribute('stroke', fav ? '#fff' : '#e64545');
+  });
   return el;
 }
 
