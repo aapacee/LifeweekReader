@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>三联生活周刊 · 阅读器 v1.6 界面预览</title>
+<title>三联生活周刊 · 阅读器 v1.7 界面预览</title>
 <style>
   :root{
     --bg:#efeae1; --ink:#1d1a15; --sub:#6e6659; --line:#dcd3c4;
@@ -155,6 +155,22 @@
   .tag.o{background:#f6ebe9;color:#a3402f}
   .tag.n{background:#eaf3ea;color:#22633a}
 
+  .search-explain{max-width:460px;background:#fffdf8;border:1px solid var(--line);border-radius:16px;padding:22px 24px;flex:1 1 380px}
+  .search-explain h3{margin:0 0 14px;font-size:16px}
+  .se-item{display:flex;gap:12px;padding:12px 0;border-top:1px solid #efe8db;font-size:13.5px;line-height:1.75;color:#4c4436}
+  .se-item b{color:var(--ink)}
+  .se-num{flex:0 0 22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:#f1eadc;border-radius:4px;padding:1px 5px;color:#7a4b16}
+  .se-tip{margin-top:14px;font-size:12.5px;color:var(--sub);background:#f8f3e8;border-radius:10px;padding:10px 12px;line-height:1.7}
+  .sfield{display:flex;align-items:center;gap:8px;height:38px;border-radius:11px;background:#ece5d8;padding:0 12px;margin:4px 20px 0}
+  .sfield svg{opacity:.55;flex:0 0 auto}
+  .sfield input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:15px;color:#1d1a15}
+  .sfield input::placeholder{color:#8d8374}
+  .sx{width:22px;height:22px;border:0;background:transparent;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .sx svg{opacity:.42}
+  .sstat{font-size:11.5px;color:#7d7363;padding:10px 20px 2px;display:flex;align-items:center;gap:6px}
+  .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:8px 20px 0;overflow:hidden;height:598px;align-content:start}
+  .sgrid .cover .ttl{font-size:13px}
   footer{margin-top:40px;text-align:center;font-size:12px;color:#9a9080;line-height:1.8}
   @media (max-width:820px){
     .cmp-row{grid-template-columns:1fr;gap:8px}
@@ -168,14 +184,14 @@
     <div class="brand">
       <div class="logo">三联</div>
       <div>
-        <h1>三联生活周刊 · 阅读器 <span class="badge">v1.6 界面预览</span></h1>
+        <h1>三联生活周刊 · 阅读器 <span class="badge">v1.7 界面预览</span></h1>
         <div class="meta">Windows 本地预览页 · 纯静态还原，用于查看成品效果与本次改动</div>
       </div>
     </div>
   </header>
 
   <div class="note">
-    <b>说明：</b>这是一个网页版的界面还原（非真机截图）。这里展示的是 v1.6 的目标效果：顶部年份栏为纯数字加「年」、无千分位逗号（如 <b>2010年</b> 而不是 <b>2,010 年</b>）；试读正文使用苹果「苹方」字体，数字统一为等宽齐线（lining + tabular），不再出现一大一小、高低不齐；其余界面结构保持 v1.0–v1.5 一致。
+    <b>说明：</b>这是一个网页版的界面还原（非真机截图）。v1.7 重点改了三处：<b>搜索更精确</b>（输入 14 只列出 1995–2026 每一年的第 14 期）、<b>去掉多余的清除按钮</b>（右侧只留一个 X）、<b>实时搜索</b>（输入即出结果，不用按键盘搜索键）。下面的「搜索」页可以直接在输入框里打字体验（示例数据）。v1.6 的年份栏纯文本、苹方正文与等宽数字也保留。
   </div>
 
   <div class="tabs" id="tabs">
@@ -183,6 +199,7 @@
     <button data-tab="home">首页 · 封面网格</button>
     <button data-tab="detail">目录 · 整本目录</button>
     <button data-tab="reader">阅读 · Apple Books 排版</button>
+    <button data-tab="search">搜索 · 实时精确检索</button>
     <button data-tab="diff">本次改动对比</button>
   </div>
 
@@ -209,11 +226,43 @@
   <section class="panel" id="panel-detail"><div class="stage-inner" id="slot-detail"></div></section>
   <section class="panel" id="panel-reader"><div class="stage-inner" id="slot-reader"></div></section>
 
+  <!-- ============ 搜索 ============ -->
+  <section class="panel" id="panel-search">
+    <div class="stage-inner" style="align-items:flex-start">
+      <div class="phone">
+        <div class="screen" id="screenSearch"></div>
+        <div class="cap"><b>搜索「14」</b><br>实时结果：每一年的第 14 期</div>
+      </div>
+      <div class="search-explain">
+        <h3>搜索改了什么</h3>
+        <div class="se-item"><span class="se-num">1</span><div><b>只按期号精确匹配</b><br>输入 <code>14</code>、<code>第14期</code>、<code>2026-14</code>，只返回每一年的第 14 期（1995–2026 共约 32 期），标题或目录里带「14」的期刊不再混进来；合刊（如第 7/8 期）输入 7 或 8 都能命中。</div></div>
+        <div class="se-item"><span class="se-num">2</span><div><b>右侧只留一个 X</b><br>改成自绘搜索框后，不再同时出现两个清除按钮，点一次即可清空。</div></div>
+        <div class="se-item"><span class="se-num">3</span><div><b>输入即搜</b><br>不用按键盘上的搜索键：本地结果随输入即时刷新，联网结果在停手约 0.2 秒后自动补齐，并按年份缓存，改字重搜很快。</div></div>
+        <div class="se-tip">左侧输入框可交互：试试输入 <code>14</code>、<code>2025-14</code>，或清空后输入 <code>友谊</code> 看文本搜索。</div>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ 对比 ============ -->
   <section class="panel" id="panel-diff">
     <div class="compare">
-      <h3>v1.5 → v1.6 改了什么</h3>
+      <h3>v1.5 → v1.7 改了什么</h3>
       <div class="sub">以下为本次修复的核心变化，直接对应你截图里画圈的位置。</div>
+      <div class="cmp-row">
+        <div class="k">搜索「14」</div>
+        <div class="old"><span class="tag o">v1.6</span>命中 178 期：标题、目录里带「14」的期刊全混进来</div>
+        <div class="new"><span class="tag n">v1.7</span>命中约 32 期：只列 1995–2026 每一年的第 14 期</div>
+      </div>
+      <div class="cmp-row">
+        <div class="k">清除按钮</div>
+        <div class="old">搜索框里同时出现两个 X（系统一个 + 多余一个）</div>
+        <div class="new">自绘搜索框，右侧只保留一个 X</div>
+      </div>
+      <div class="cmp-row">
+        <div class="k">搜索时机</div>
+        <div class="old">要按键盘上的搜索键才出结果</div>
+        <div class="new">输入即搜：本地即时刷新，联网结果 0.2 秒后自动补齐并缓存</div>
+      </div>
       <div class="cmp-row">
         <div class="k">年份栏显示</div>
         <div class="old"><span class="tag o">v1.5</span>2,010 年　2,008 年　2,006 年</div>
@@ -243,7 +292,7 @@
   </section>
 
   <footer>
-    三联生活周刊 · 阅读器 v1.6 界面预览 · 仅用于本地查看效果，数据为示例内容
+    三联生活周刊 · 阅读器 v1.7 界面预览 · 仅用于本地查看效果，数据为示例内容
   </footer>
 </div>
 
@@ -425,6 +474,75 @@ function bindReader(root){
   setTimeout(()=> sheet.classList.add('open'), 400);
 }
 
+/* ---------- 搜索演示 ---------- */
+const SEARCH_DATA = [
+  {id:'2026-14', year:2026, issue:14, t:'物理AI与中国机会', d:'2026-04-06', c:['#b3261e','#6d1410'], k:'ai'},
+  {id:'2025-14', year:2025, issue:14, t:'2025年第14期 · 封面专题', d:'2025-04-07', c:['#1f4e5f','#0d2c38'], k:'wave'},
+  {id:'2024-14', year:2024, issue:14, t:'2024年第14期 · 封面专题', d:'2024-04-08', c:['#2f6b46','#173d27'], k:'leaf'},
+  {id:'2020-14', year:2020, issue:14, t:'2020年第14期 · 封面专题', d:'2020-04-06', c:['#8a5a2b','#4f3116'], k:'bars'},
+  {id:'2015-14', year:2015, issue:14, t:'2015年第14期 · 封面专题', d:'2015-04-06', c:['#3d3a8c','#1f1d55'], k:'grid'},
+  {id:'2010-14', year:2010, issue:14, t:'2010年第14期 · 封面专题', d:'2010-04-05', c:['#c06a3a','#7d3d1c'], k:'sun'},
+  {id:'2005-14', year:2005, issue:14, t:'2005年第14期 · 封面专题', d:'2005-04-04', c:['#7a4b6e','#45283d'], k:'ring'},
+  {id:'1995-14', year:1995, issue:14, t:'1995年第14期 · 封面专题', d:'1995-04-03', c:['#a52a2a','#5e1414'], k:'sun'},
+  {id:'2026-50', year:2026, issue:50, t:'友谊：成年人的新课题', d:'2026-12-14', c:['#4b5d2a','#263314'], k:'leaf'}
+];
+
+function searchFilter(q){
+  const s = q.trim();
+  if(!s) return SEARCH_DATA;
+  const numeric = /^[0-9第年期\-—\/／.．,，、· ]+$/.test(s) && /[0-9]/.test(s);
+  if(numeric){
+    const nums = (s.match(/\d+/g)||[]).map(Number);
+    let year=null, issues=[];
+    if(nums.length===1){
+      if(nums[0]>=1900 && nums[0]<=2100) year=nums[0]; else issues=[nums[0]];
+    } else if(nums.length>=2){
+      if(nums[0]>=1900 && nums[0]<=2100){ year=nums[0]; issues=nums.slice(1); } else { issues=nums; }
+    }
+    return SEARCH_DATA.filter(x=>{
+      if(year!==null && x.year!==year) return false;
+      if(issues.length && !issues.includes(x.issue)) return false;
+      return true;
+    });
+  }
+  return SEARCH_DATA.filter(x=>x.t.toLowerCase().includes(s.toLowerCase()));
+}
+
+function buildSearch(){
+  const el = document.createElement('div');
+  el.style.height='100%';
+  el.innerHTML = `
+    <div class="status"><span>9:41</span><span class="dots"><span>●●●</span><i></i></span></div>
+    <div class="sfield">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="searchInput" type="text" value="14" placeholder="搜索" autocomplete="off" spellcheck="false">
+      <button class="sx" id="searchClear" title="清除" aria-label="清除">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm3.5 12.1l-1.4 1.4L12 13.4l-2.1 2.1-1.4-1.4L10.6 12 8.5 9.9l1.4-1.4L12 10.6l2.1-2.1 1.4 1.4L13.4 12l2.1 2.1z"/></svg>
+      </button>
+    </div>
+    <div class="sstat" id="searchStat"></div>
+    <div class="sgrid" id="searchGrid"></div>
+  `;
+  const input = el.querySelector('#searchInput');
+  const stat = el.querySelector('#searchStat');
+  const grid = el.querySelector('#searchGrid');
+  const clear = el.querySelector('#searchClear');
+  function render(){
+    const q = input.value;
+    const list = searchFilter(q);
+    clear.style.visibility = q ? 'visible' : 'hidden';
+    const isNum = /^[0-9第年期\-—\/／.．,，、· ]+$/.test(q.trim()) && /[0-9]/.test(q);
+    if(!q.trim()){ stat.textContent = '输入期号或关键词，实时筛选'; }
+    else if(isNum){ stat.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></svg> 期号精确匹配 · 示例显示 ${list.length} 期（真机为每年对应期）`; }
+    else { stat.textContent = `文本命中 ${list.length} 期`; }
+    grid.innerHTML = list.map(x=>`<div class="issue">${coverHTML({n:x.year+'年第'+x.issue+'期', t:x.t, c:x.c, k:x.k})}<div class="name">${x.t}</div><div class="date">${x.d}</div></div>`).join('');
+  }
+  input.addEventListener('input', render);
+  clear.addEventListener('click', ()=>{ input.value=''; render(); input.focus(); });
+  render();
+  return el;
+}
+
 /* ---------- 渲染 ---------- */
 function mount(container, builder){
   const ph = document.createElement('div');
@@ -457,6 +575,10 @@ fillScreen('screenReaderClone', buildReader);
 mount(document.getElementById('slot-home'), buildHome);
 mount(document.getElementById('slot-detail'), buildDetail);
 mount(document.getElementById('slot-reader'), buildReader);
+{
+  const sc = document.getElementById('screenSearch');
+  sc.appendChild(buildSearch());
+}
 
 /* ---------- tabs ---------- */
 document.querySelectorAll('#tabs button').forEach(btn=>{
