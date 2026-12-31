@@ -15,7 +15,12 @@ workflows:
       - name: 安装 XcodeGen 并生成工程
         script: |
           set -e
-          brew install xcodegen || brew upgrade xcodegen || true
+          # 直接下载官方二进制包（几秒完成），不再走 brew
+          XCVER="2.49.1"
+          curl -fsSL "https://github.com/yonaskolb/XcodeGen/releases/download/${XCVER}/xcodegen.zip" -o /tmp/xcodegen.zip
+          unzip -q -o /tmp/xcodegen.zip -d /tmp/xcodegen
+          sudo bash /tmp/xcodegen/xcodegen/install.sh /usr/local
+          xcodegen --version
           xcodegen generate
       - name: 编译并打包 IPA
         script: |
