@@ -23,10 +23,6 @@ struct CoverGridView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                // 自绘搜索框：实时搜索、仅保留右侧一个清除按钮（原生 searchable 会多出一个 X）
-                SearchField(text: $searchText)
-                    .padding(.top, 4)
-
                 // 顶部年份快速跳转栏
                 YearQuickJumpBar(
                     years: service.availableYears,
@@ -110,6 +106,12 @@ struct CoverGridView: View {
             }
             .navigationTitle("三联生活周刊")
             .scrollDismissesKeyboard(.immediately)
+            // 搜索框固定在底部（与 v1.6 系统 .searchable 位置一致），液态玻璃材质
+            .safeAreaInset(edge: .bottom) {
+                SearchField(text: $searchText)
+                    .padding(.top, 6)
+                    .padding(.bottom, 4)
+            }
             .onChange(of: searchText) { _, newValue in
                 onlineSearchTask?.cancel()
                 // 输入变化时先清空上一轮联网结果，避免旧结果短暂残留
