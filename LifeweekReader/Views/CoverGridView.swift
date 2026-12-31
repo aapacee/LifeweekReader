@@ -186,7 +186,8 @@ private struct SearchField: View {
         }
         .padding(.horizontal, 12)
         .frame(height: 38)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+        // iOS 26+ 液态玻璃：与系统 .searchable 观感一致
+        .glassEffect(.regular.interactive, in: RoundedRectangle(cornerRadius: 13))
         .padding(.horizontal)
     }
 }
